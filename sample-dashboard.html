@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Progress — Jamie Chen 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; background: #f0f2f5; color: #1f2328; }
+
+  /* ── Topbar ── */
+  .topbar {
+    background: #12172b;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-avatar {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #7c5cd8; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .topbar-name { font-size: 14px; font-weight: 600; color: #fff; }
+  .topbar-nav { display: flex; gap: 28px; }
+  .topbar-nav a {
+    color: #94a3b8; font-size: 13px; text-decoration: none; font-weight: 500;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s;
+  }
+  .topbar-nav a:hover { color: #fff; }
+  .topbar-nav a.active { color: #fff; border-bottom-color: #7c5cd8; }
+  .topbar-date { font-size: 12px; color: #64748b; }
+
+  /* ── Page ── */
+  .page { max-width: 1060px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ── Hero card ── */
+  .hero {
+    background: linear-gradient(135deg, #1a2240 0%, #12172b 100%);
+    border-radius: 14px;
+    padding: 28px 36px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .hero-avatar {
+    width: 62px; height: 62px; border-radius: 12px;
+    background: #7c5cd8;
+    color: #fff; font-size: 22px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero-info { flex: 1; }
+  .hero-info h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.08);
+    color: #cbd5e1; border-radius: 20px;
+    font-size: 12px; padding: 3px 10px;
+  }
+  .hero-stats { display: flex; gap: 0; }
+  .hero-stat {
+    padding: 0 32px;
+    border-left: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+  }
+  .hero-stat:first-child { border-left: none; }
+  .hero-stat-num { font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .hero-stat-label { font-size: 11px; color: #94a3b8; letter-spacing: 0.05em; margin-top: 2px; }
+  .hs-completed { color: #3b82f6; }
+  .hs-inprogress { color: #7c5cd8; }
+  .hs-total { color: #7c5cd8; }
+
+  /* ── Stat cards row ── */
+  .stat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 16px 18px; border-bottom: 3px solid;
+  }
+  .stat-card .sc-label { font-size: 11px; color: #9ca3af; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; }
+  .stat-card .sc-num { font-size: 28px; font-weight: 700; line-height: 1; }
+  .sc-purple { border-bottom-color: #7c5cd8; }
+  .sc-purple .sc-num { color: #7c5cd8; }
+  .sc-green  { border-bottom-color: #10b981; }
+  .sc-green  .sc-num { color: #10b981; }
+  .sc-blue   { border-bottom-color: #3b82f6; }
+  .sc-blue   .sc-num { color: #3b82f6; }
+  .sc-amber  { border-bottom-color: #f59e0b; }
+  .sc-amber  .sc-num { color: #f59e0b; }
+
+  /* ── Section card ── */
+  .section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #1f2328; letter-spacing: 0.04em; text-transform: uppercase; }
+  .section-title-icon { font-size: 16px; }
+  .section-meta { font-size: 12px; color: #9ca3af; }
+
+  /* ── Insights two-col layout ── */
+  .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 700px) { .insights-grid { grid-template-columns: 1fr; } .stat-row { grid-template-columns: repeat(2, 1fr); } .hero { flex-direction: column; } .hero-stats { flex-direction: column; gap: 8px; } .hero-stat { border-left: none; padding: 4px 0; } }
+
+  .sub-label { font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
+
+  /* ── PDF button ── */
+  .pdf-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #7c5cd8; color: #fff;
+    border: none; border-radius: 7px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none; line-height: 1.4;
+    transition: background 0.15s;
+  }
+  .pdf-btn:hover { background: #6d4ac4; }
+
+  /* ── Print / Save-as-PDF styles ── */
+  @media print {
+    /* hide interactive chrome */
+    .topbar, .pdf-btn { display: none !important; }
+
+    body { background: #fff; font-size: 12px; }
+    .page { max-width: 100%; padding: 8px 12px 20px; }
+
+    /* hero: keep dark background, browsers render bg colours when "Background graphics" is on */
+    .hero { border-radius: 6px; padding: 16px 20px; margin-bottom: 12px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+    /* stat cards: single row, no page break inside */
+    .stat-row { grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { padding: 10px 12px; }
+    .stat-card .sc-num { font-size: 22px; }
+
+    /* sections */
+    .section { padding: 14px 16px; margin-bottom: 12px; border-radius: 6px; page-break-inside: avoid; }
+    .section-header { margin-bottom: 12px; }
+
+    /* insights: stack vertically for print width */
+    .insights-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* footer */
+    .footer { margin-top: 16px; padding-top: 10px; }
+
+    /* avoid awkward orphaned rows */
+    .stat-row, .hero, .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-avatar">JC</div>
+    <span class="topbar-name">Jamie Chen</span>
+  </div>
+  <nav class="topbar-nav">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#insights">Insights</a>
+    <a href="#workboard">Work Board</a>
+    <a href="#goals">Goals</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="topbar-date">Generated 16 Sept 2026</span>
+    <button class="pdf-btn" onclick="window.print()">⬇ Save as PDF</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Hero Card -->
+  <div class="hero" id="overview">
+    <div class="hero-avatar">JC</div>
+    <div class="hero-info">
+      <h1>Jamie Chen</h1>
+      <div class="hero-pills">
+        <span class="hero-pill">📅 2026</span>
+        <span class="hero-pill">📋 20 log entries</span>
+        <span class="hero-pill">⏱ 64h logged</span>
+        <span class="hero-pill">Software Engineer II</span>
+        <span class="hero-pill">Platform Engineering</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num hs-completed">2</div>
+        <div class="hero-stat-label">COMPLETED</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num hs-inprogress">4</div>
+        <div class="hero-stat-label">IN PROGRESS</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num hs-total">6</div>
+        <div class="hero-stat-label">TOTAL GOALS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-row">
+    <div class="stat-card sc-purple">
+      <div class="sc-label">Checkpoint Goals</div>
+      <div class="sc-num">6</div>
+    </div>
+    <div class="stat-card sc-green">
+      <div class="sc-label">Completed</div>
+      <div class="sc-num">2</div>
+    </div>
+    <div class="stat-card sc-blue">
+      <div class="sc-label">In Progress</div>
+      <div class="sc-num">4</div>
+    </div>
+    <div class="stat-card sc-amber">
+      <div class="sc-label">Work Entries</div>
+      <div class="sc-num">20</div>
+    </div>
+    <div class="stat-card sc-purple">
+      <div class="sc-label">Hours Logged</div>
+      <div class="sc-num">64</div>
+    </div>
+  </div>
+
+  <!-- Work Insights -->
+  <div class="section" id="insights">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">📊</span>
+        WORK INSIGHTS
+      </div>
+      <span class="section-meta">6 goals · 64h</span>
+    </div>
+
+    <div class="insights-grid">
+      <!-- Left: Hours by category -->
+      <div>
+        <div class="sub-label">Hours Logged by Category</div>
+        
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:13px;height:13px;border-radius:2px;background:#7c5cd8;display:inline-block;"></span>
+          <span style="font-size:14px;font-weight:600;color:#1f2328;">Learning &amp; Growth</span>
+        </div>
+        <span style="font-size:12px;color:#6b7280;">2 goals</span>
+      </div>
+      <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:6px;">
+        <div style="background:#7c5cd8;height:6px;border-radius:4px;width:90%;opacity:0.7;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><span style="font-size:11px;background:#ede9fe;color:#7c3aed;border-radius:12px;padding:2px 9px;font-weight:500;">⚡ 2 active</span></div>
+        <span style="font-size:12px;font-weight:600;color:#7c5cd8;">18h</span>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:13px;height:13px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>
+          <span style="font-size:14px;font-weight:600;color:#1f2328;">Strategic Projects</span>
+        </div>
+        <span style="font-size:12px;color:#6b7280;">3 goals</span>
+      </div>
+      <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:6px;">
+        <div style="background:#3b82f6;height:6px;border-radius:4px;width:100%;opacity:0.7;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><span style="font-size:11px;background:#ede9fe;color:#7c3aed;border-radius:12px;padding:2px 9px;font-weight:500;">⚡ 3 active</span></div>
+        <span style="font-size:12px;font-weight:600;color:#3b82f6;">38.5h</span>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:13px;height:13px;border-radius:2px;background:#f59e0b;display:inline-block;"></span>
+          <span style="font-size:14px;font-weight:600;color:#1f2328;">Culture &amp; Leadership</span>
+        </div>
+        <span style="font-size:12px;color:#6b7280;">1 goal</span>
+      </div>
+      <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:6px;">
+        <div style="background:#f59e0b;height:6px;border-radius:4px;width:37.5%;opacity:0.7;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><span style="font-size:11px;background:#ede9fe;color:#7c3aed;border-radius:12px;padding:2px 9px;font-weight:500;">⚡ 1 active</span></div>
+        <span style="font-size:12px;font-weight:600;color:#f59e0b;">7.5h</span>
+      </div>
+    </div>
+      </div>
+
+      <!-- Right: Donut + Needs Attention -->
+      <div>
+        <div class="sub-label">Goal Distribution</div>
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+    <div style="flex-shrink:0;">
+  <svg width="140" height="140" viewBox="0 0 140 140">
+    <circle cx="70" cy="70" r="52" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+    <circle cx="70" cy="70" r="52"
+      fill="none"
+      stroke="#7c5cd8"
+      stroke-width="18"
+      stroke-dasharray="108.91 217.82"
+      stroke-dashoffset="217.82"
+      transform="rotate(-210.00 70 70)"
+    />
+    <circle cx="70" cy="70" r="52"
+      fill="none"
+      stroke="#3b82f6"
+      stroke-width="18"
+      stroke-dasharray="163.36 163.36"
+      stroke-dashoffset="163.36"
+      transform="rotate(-150.00 70 70)"
+    />
+    <circle cx="70" cy="70" r="52"
+      fill="none"
+      stroke="#f59e0b"
+      stroke-width="18"
+      stroke-dasharray="54.45 272.27"
+      stroke-dashoffset="272.27"
+      transform="rotate(150.00 70 70)"
+    />
+    <text x="70" y="64" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">6</text>
+    <text x="70" y="82" text-anchor="middle" font-size="9" fill="#6b7280" letter-spacing="1">GOALS</text>
+  </svg></div>
+    <div style="flex:1;min-width:140px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:12px;height:12px;border-radius:2px;background:#7c5cd8;display:inline-block;flex-shrink:0;"></span>
+          <span style="font-size:13px;color:#1f2328;">Learning &amp; Growth</span>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:#1f2328;">2</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:12px;height:12px;border-radius:2px;background:#3b82f6;display:inline-block;flex-shrink:0;"></span>
+          <span style="font-size:13px;color:#1f2328;">Strategic Projects</span>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:#1f2328;">3</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:12px;height:12px;border-radius:2px;background:#f59e0b;display:inline-block;flex-shrink:0;"></span>
+          <span style="font-size:13px;color:#1f2328;">Culture &amp; Leadership</span>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:#1f2328;">1</span>
+      </div></div>
+  </div>
+
+        <div style="margin-top:24px;">
+          <div class="sub-label">Needs Attention</div>
+          <p style="font-size:13px;color:#6b7280;font-style:italic;">All goals have work logged — great job!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals Section -->
+  <div class="section" id="goals">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">🎯</span>
+        GOALS
+      </div>
+      <span class="section-meta">6 total</span>
+    </div>
+    
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#7c5cd8;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Cloud Certification</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Learning &amp; Growth — Achieve AWS Solutions Architect Associate certification by Q3.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">12h logged</span>
+            <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#7c5cd8;height:6px;border-radius:4px;width:0%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">0% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> Completed 6 of 8 exam prep modules. Practice exam score at 76%, targeting 85%+ before booking.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> Solid progress. Keep the momentum into Q3 and get that exam booked.</div>
+        
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#7c5cd8;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Internal Tech Talks</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Learning &amp; Growth — Deliver 3 internal tech talks on platform tooling and best practices.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">6h logged</span>
+            <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#7c5cd8;height:6px;border-radius:4px;width:67%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">67% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> Delivered 2 tech talks in H1: one on Terraform state management, one on cost optimisation patterns.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> Both sessions got excellent feedback. One more to hit the target — you've got this.</div>
+        
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Platform Reliability</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Strategic Projects — Maintain 99.9% uptime across core platform services and reduce P1 MTTR by 20%.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">13h logged</span>
+            <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#3b82f6;height:6px;border-radius:4px;width:100%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">100% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> Achieved 99.95% uptime in H1. MTTR reduced by 28% through improved runbooks and auto-remediation scripts.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> Exceptional outcome. The runbook improvements have had a direct impact on the whole team's response times.</div>
+        
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Developer Onboarding</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Strategic Projects — Redesign the developer onboarding flow to reduce time-to-first-deploy from 5 days to 2 days.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">14.5h logged</span>
+            <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#3b82f6;height:6px;border-radius:4px;width:50%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">50% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> New onboarding portal shipped in May. Average time-to-first-deploy now 2.5 days, down from 5.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> Great execution on a high-visibility project. Push to hit the 2-day target in H2.</div>
+        
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Cost Optimisation</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Strategic Projects — Identify and implement cloud cost reductions of at least 15% across dev and staging environments.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">11h logged</span>
+            <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#3b82f6;height:6px;border-radius:4px;width:33%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">33% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> Identified $42k in savings through right-sizing and spot instance migration. 11% reduction achieved so far.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> Strong analysis. Close the gap on the 15% target — the spot migration work is the key lever.</div>
+        
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;display:inline-block;"></span>
+              <div style="font-weight:600;font-size:14px;color:#1f2328;">Team Collaboration</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin-left:18px;">Culture &amp; Leadership — Contribute to cross-team initiatives and maintain consistent participation in team rituals.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px;">
+            <span style="font-size:11px;color:#7c5cd8;font-weight:600;">7.5h logged</span>
+            <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+          </div>
+        </div>
+        <div style="background:#e5e7eb;border-radius:4px;height:6px;width:100%;overflow:hidden;margin-bottom:4px;">
+          <div style="background:#f59e0b;height:6px;border-radius:4px;width:0%;"></div>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;text-align:right;">0% task completion</div>
+        <div style="margin-top:10px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> Active in all sprint ceremonies. Led 3 cross-team design reviews. Joined the Platform Guild steering committee.</div>
+        <div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> A genuine team player. The design review contributions in particular have been noticed across teams.</div>
+        
+      </div>
+  </div>
+
+  <!-- Work Board -->
+  <div class="section" id="workboard">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">⚡</span>
+        WORK BOARD
+      </div>
+    </div>
+
+    
+    <div style="margin-bottom:20px;">
+      <div class="sub-label">In Progress (3)</div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Spot Instance Migration — Phase 2</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Migrate remaining staging workloads to spot instances with fallback configuration.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Started: 2026-06-15 | Goal: Cost Optimisation</div>
+        </div>
+        <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">AWS Exam Prep — Final Modules</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Complete modules 7 and 8, run 3 timed practice exams.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Started: 2026-07-01 | Goal: Cloud Certification</div>
+        </div>
+        <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Onboarding Portal — 2-Day Target</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Fine-tune portal wizard and self-service tooling to close the gap from 2.5 to 2 days.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Started: 2026-07-05 | Goal: Developer Onboarding</div>
+        </div>
+        <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">In Progress</span>
+      </div>
+    </div>
+
+    
+    <div style="margin-bottom:20px;">
+      <div class="sub-label">Completed This Year (5)</div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Auto-Remediation Scripts for P1 Alerts</div>
+          <div style="font-size:12px;color:#065f46;margin-top:3px;"><strong>Impact:</strong> P1 MTTR reduced by 28%. On-call burden reduced by ~3h/week per engineer.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">✓ 2026-04-18 | Goal: Platform Reliability</div>
+        </div>
+        <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Developer Onboarding Portal v1</div>
+          <div style="font-size:12px;color:#065f46;margin-top:3px;"><strong>Impact:</strong> Time-to-first-deploy dropped from 5 days to 2.5 days. 18 new engineers onboarded.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">✓ 2026-05-22 | Goal: Developer Onboarding</div>
+        </div>
+        <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Terraform State Management Tech Talk</div>
+          <div style="font-size:12px;color:#065f46;margin-top:3px;"><strong>Impact:</strong> 35 engineers attended. Adopted state locking pattern across 4 additional teams.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">✓ 2026-03-12 | Goal: Internal Tech Talks</div>
+        </div>
+        <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Cloud Cost Right-Sizing Analysis</div>
+          <div style="font-size:12px;color:#065f46;margin-top:3px;"><strong>Impact:</strong> Identified $42k in annualised savings. 11% cost reduction implemented.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">✓ 2026-05-08 | Goal: Cost Optimisation</div>
+        </div>
+        <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Cost Optimisation Tech Talk</div>
+          <div style="font-size:12px;color:#065f46;margin-top:3px;"><strong>Impact:</strong> Adopted by 3 teams. Estimated additional $8k savings from pattern adoption.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">✓ 2026-06-05 | Goal: Internal Tech Talks</div>
+        </div>
+        <span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Completed</span>
+      </div>
+    </div>
+
+    
+    <div>
+      <div class="sub-label">Bucket — Planned (3)</div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">3rd Tech Talk — Observability Patterns</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Deliver final talk on distributed tracing and structured logging.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Goal: Internal Tech Talks | Target: 2026-09-15</div>
+        </div>
+        <span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">High</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Spot Migration Phase 3 — Production</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Extend spot instance usage to low-criticality production workloads.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Goal: Cost Optimisation | Target: 2026-10-01</div>
+        </div>
+        <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Medium</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#1f2328;">Platform Guild — Q3 Roadmap Contribution</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px;">Drive the Platform Guild steering committee input for Q3 roadmap.</div>
+          <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Goal: Team Collaboration | Target: 2026-08-01</div>
+        </div>
+        <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;">Medium</span>
+      </div>
+    </div>
+
+    
+  </div>
+
+  <!-- Recent Work Log -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">📝</span>
+        RECENT WORK LOG
+      </div>
+      <span class="section-meta">Last 8 entries</span>
+    </div>
+    
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-01-22</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Team Collaboration</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">2h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Led first cross-team design review of the year. Proposed shared API gateway pattern adopted by 2 teams.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-02-05</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Developer Onboarding</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">3h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Onboarding portal discovery — interviewed 6 engineers about current friction points. Wrote design brief.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-02-18</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Platform Reliability</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">3h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Platform reliability audit — identified 3 single points of failure. Remediation plan drafted.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-03-05</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Platform Reliability</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">5h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Built P1 runbook automation scripts. Covered disk, memory, and pod restart alert types.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-03-12</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Internal Tech Talks</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">3h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Delivered Terraform State Management Tech Talk (35 attendees). State locking adopted by 4 teams.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-03-20</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Cloud Certification</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">5h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">AWS study session — modules 1, 2, 3 complete. Core compute and storage concepts covered.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-04-05</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Team Collaboration</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">2h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Sprint ceremonies and cross-team planning session. Facilitated backlog refinement for 2 teams.</div>
+      </div>
+      <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:600;color:#7c5cd8;">2026-04-18</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:11px;color:#9ca3af;">Platform Reliability</span>
+            <span style="font-size:11px;color:#6b7280;font-weight:600;">4h</span>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#374151;">Deployed auto-remediation scripts for top 5 P1 alerts. Tested across staging and prod. MTTR improved.</div>
+      </div>
+  </div>
+
+  <div class="footer">
+    <button class="pdf-btn" onclick="window.print()" style="margin-bottom:12px;">⬇ Save as PDF</button>
+    <div>Generated on 16 Sept 2026 &nbsp;·&nbsp; Made with IBM Bob</div>
+    <div style="margin-top:6px;font-size:11px;color:#9ca3af;">To save as PDF: click the button above → choose <em>Save as PDF</em> in your browser print dialog</div>
+  </div>
+
+</div>
+</body>
+</html>

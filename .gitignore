@@ -33,3 +33,4 @@ node_modules/
 
 # Stray repair copy
 *Repaired*.pptx
+!sample-dashboard.html
