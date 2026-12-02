@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Tracker</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+/* ── Theme variables ── */
+:root, [data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: #e2e8f0;
+  --border2: #f1f5f9;
+  --text: #0f172a;
+  --text2: #475569;
+  --muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-bg: #eef2ff;
+  --accent-hover: #4f46e5;
+  --success: #10b981;
+  --warn: #f59e0b;
+  --nav-bg: #0f172a;
+  --nav-text: #cbd5e1;
+  --nav-muted: #475569;
+  --nav-hover-bg: #1e293b;
+  --nav-active-text: #a5b4fc;
+  --input-bg: #f8fafc;
+  --shadow: 0 1px 4px rgba(15,23,42,0.06);
+}
+[data-theme="dark"] {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #12141e;
+  --border: #2a2d3d;
+  --border2: #222536;
+  --text: #e8eaf0;
+  --text2: #94a3b8;
+  --muted: #64748b;
+  --accent: #6c63ff;
+  --accent-bg: rgba(108,99,255,0.12);
+  --accent-hover: #7c74ff;
+  --success: #22c55e;
+  --warn: #f59e0b;
+  --nav-bg: #0b0d14;
+  --nav-text: #94a3b8;
+  --nav-muted: #334155;
+  --nav-hover-bg: #1e293b;
+  --nav-active-text: #a5b4fc;
+  --input-bg: #12141e;
+  --shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px; line-height: 1.6;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+.app { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 228px; flex-shrink: 0;
+  background: var(--nav-bg);
+  position: fixed; top: 0; left: 0; bottom: 0;
+  overflow-y: auto; padding: 22px 14px 48px;
+  z-index: 30; display: flex; flex-direction: column;
+  border-right: 1px solid #1e293b;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 22px; border-bottom: 1px solid #1e293b; margin-bottom: 18px; }
+.brand-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg,#6366f1,#8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.brand-name { font-size: 13px; font-weight: 800; color: #f1f5f9; }
+.brand-sub  { font-size: 11px; color: #475569; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #334155;
+  padding: 0 8px; margin: 16px 0 5px;
+}
+.nav-links { display: flex; flex-direction: column; gap: 2px; }
+.nav-links a {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: var(--nav-text);
+  text-decoration: none; cursor: pointer; transition: all 0.12s;
+}
+.nav-links a:hover { background: var(--nav-hover-bg); color: #e2e8f0; }
+.nav-links a.active { background: #1e293b; color: var(--nav-active-text); }
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+.sidebar-footer {
+  margin-top: auto; padding: 12px 10px 0;
+  border-top: 1px solid #1e293b;
+  font-size: 11px; color: #475569; line-height: 1.5;
+}
+
+/* ── Main content ── */
+.main { margin-left: 228px; flex: 1; padding: 28px 32px 80px; max-width: 1200px; }
+
+/* ── Top bar ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-title { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.page-sub   { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+/* ── Theme toggle ── */
+.theme-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 13px;
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+}
+.theme-btn:hover { color: var(--text); border-color: var(--accent); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 9px;
+  font-size: 13px; font-weight: 700; font-family: inherit;
+  border: none; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(99,102,241,0.3); }
+.btn-success { background: var(--success); color: #fff; box-shadow: 0 2px 8px rgba(16,185,129,0.3); }
+.btn-outline { background: var(--surface); color: var(--text2); border: 1.5px solid var(--border); }
+.btn-ghost   { background: transparent; color: var(--accent); padding: 8px 12px; border: 1px solid var(--border); }
+.btn-sm      { padding: 7px 14px; font-size: 12px; }
+.btn-danger  { background: #ef4444; color: #fff; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 28px;
+  margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border2);
+}
+.card-header h2 { font-size: 14px; font-weight: 800; color: var(--text); flex: 1; }
+.card-badge {
+  font-size: 11px; font-weight: 700; background: var(--surface2);
+  color: var(--text2); padding: 3px 10px; border-radius: 20px;
+}
+.icon-box {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+
+/* ── Forms ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.field input, .field select, .field textarea {
+  padding: 9px 13px; border: 1.5px solid var(--border);
+  border-radius: 9px; font-size: 14px; font-weight: 500;
+  color: var(--text); background: var(--input-bg);
+  outline: none; font-family: inherit; transition: all 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent); background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+.field textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+.field-full { grid-column: 1 / -1; }
+
+/* ── Sections ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── KPI strip ── */
+.kpi-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; margin-bottom: 22px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px; position: relative; overflow: hidden;
+}
+.kpi::before { content:''; position:absolute; bottom:0;left:0;right:0;height:3px; }
+.kpi-1::before { background:#6366f1; }
+.kpi-2::before { background:#10b981; }
+.kpi-3::before { background:#0ea5e9; }
+.kpi-4::before { background:#8b5cf6; }
+.kpi-5::before { background:#f59e0b; }
+.kpi-num   { font-size:30px;font-weight:900;line-height:1;margin-bottom:3px; }
+.kpi-label { font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0.02em; }
+.kpi-1 .kpi-num { color:#6366f1; }
+.kpi-2 .kpi-num { color:#10b981; }
+.kpi-3 .kpi-num { color:#0ea5e9; }
+.kpi-4 .kpi-num { color:#8b5cf6; }
+.kpi-5 .kpi-num { color:#f59e0b; }
+
+/* ── Log entry list ── */
+.log-item {
+  display: flex; gap: 12px; padding: 11px 0;
+  border-bottom: 1px solid var(--border2); align-items: flex-start;
+}
+.log-item:last-child { border-bottom: none; }
+.log-dot {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  background: var(--accent-bg); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.log-body { flex: 1; min-width: 0; }
+.log-text { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.log-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.log-date { font-size: 10px; color: var(--muted); flex-shrink: 0; padding-top: 3px; white-space: nowrap; }
+.log-remove { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; padding: 4px; border-radius: 4px; }
+.log-remove:hover { color: #ef4444; background: #fee2e2; }
+
+/* ── Goal pills ── */
+.goal-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.goal-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.goal-cat   { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.goal-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 9px;
+  border-radius: 20px; flex-shrink: 0; white-space: nowrap;
+}
+.s-inprogress { background:#dbeafe;color:#1d4ed8; }
+.s-done       { background:#dcfce7;color:#15803d; }
+.s-planned    { background:#f1f5f9;color:#475569; }
+
+/* ── Add button ── */
+.add-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 11px; border-radius: 10px; margin-top: 10px;
+  background: var(--surface2); border: 2px dashed #c7d2fe;
+  color: var(--accent); font-size: 13px; font-weight: 700; font-family: inherit;
+  cursor: pointer; width: 100%; transition: all 0.15s;
+}
+.add-btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+
+/* ── Goals upload zone ── */
+.upload-zone {
+  border: 2px dashed #c7d2fe; border-radius: 12px;
+  padding: 24px 20px; text-align: center; cursor: pointer;
+  background: var(--surface2); transition: all 0.18s; margin-bottom: 14px;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--accent); background: var(--accent-bg);
+}
+.upload-zone input[type=file] { display: none; }
+.up-icon  { font-size: 30px; margin-bottom: 8px; }
+.up-title { font-size: 14px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+.up-sub   { font-size: 12px; color: var(--text2); }
+.up-pills { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.up-pill  { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: var(--accent-bg); color: var(--accent); }
+/* ── Goals mode toggle ── */
+.goals-mode-bar {
+  display: flex; gap: 5px; margin-bottom: 16px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 4px;
+}
+.goals-mode-btn {
+  flex: 1; padding: 8px 12px; border: none; border-radius: 7px;
+  font-size: 12px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all 0.15s; color: var(--text2); background: transparent;
+}
+.goals-mode-btn.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+/* ── Goal list rows ── */
+.goal-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: 6px; transition: border-color 0.15s;
+}
+.goal-row:hover { border-color: var(--accent); }
+.goal-row-num {
+  font-size: 10px; font-weight: 800; color: var(--accent);
+  background: var(--accent-bg); padding: 2px 8px;
+  border-radius: 20px; flex-shrink: 0; align-self: flex-start; margin-top: 2px;
+}
+.goal-row-info  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.goal-row-title { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goal-row-desc  { font-size: 11px; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.goal-row-cat   { font-size: 11px; color: var(--muted); flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
+.goal-row-status { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
+.goal-row-actions { align-self: flex-start; margin-top: 1px; }
+.gs-inprogress { background:#dbeafe;color:#1d4ed8; }
+.gs-completed  { background:#dcfce7;color:#15803d; }
+.gs-planned    { background:#f1f5f9;color:#475569; }
+.icon-btn {
+  width: 28px; height: 28px; border: none; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px; transition: all 0.15s;
+  background: transparent; color: var(--muted);
+}
+.icon-btn:hover { background: var(--border); color: var(--text); }
+.icon-btn.edit:hover  { background: var(--accent-bg); color: var(--accent); }
+.icon-btn.remove:hover { background: #fee2e2; color: #ef4444; }
+/* Inline edit panel */
+.goal-edit-panel {
+  background: var(--surface); border: 1.5px solid var(--accent);
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 8px;
+  margin-top: -2px;
+}
+.goal-edit-panel .form-grid { gap: 10px; }
+
+/* ── Parsed preview ── */
+.parsed-preview {
+  background: #f0fdf4; border: 1.5px solid #bbf7d0;
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 14px;
+}
+[data-theme=dark] .parsed-preview { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.25); }
+.parsed-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+}
+.parsed-title { font-size: 13px; font-weight: 800; color: #15803d; }
+[data-theme=dark] .parsed-title { color: #22c55e; }
+.parsed-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid #dcfce7;
+}
+[data-theme=dark] .parsed-row { border-bottom-color: rgba(16,185,129,0.15); }
+.parsed-row:last-child { border-bottom: none; }
+.parsed-row input[type=checkbox] { margin-top: 3px; flex-shrink: 0; width: 15px; height: 15px; accent-color: var(--accent); }
+.parsed-row-text { flex: 1; font-size: 13px; color: var(--text); line-height: 1.45; }
+
+/* ── Success banner ── */
+.success-banner {
+  background: #f0fdf4; border: 1.5px solid #bbf7d0;
+  border-radius: 12px; padding: 18px 22px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.success-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+.success-body h3 { font-size: 15px; font-weight: 800; color: #15803d; margin-bottom: 4px; }
+.success-body p  { font-size: 13px; color: #166534; line-height: 1.5; }
+
+/* ── Dashboard generate area ── */
+.gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gen-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 22px 24px; text-align: center;
+}
+.gen-icon  { font-size: 32px; margin-bottom: 10px; }
+.gen-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.gen-desc  { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 16px; }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #0f172a; color: #e2e8f0;
+  padding: 11px 22px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0; transition: opacity 0.2s;
+  pointer-events: none; white-space: nowrap; z-index: 999;
+}
+#toast.show { opacity: 1; }
+
+/* ── Empty state ── */
+.empty { text-align:center;padding:32px 16px;color:var(--muted);font-size:13px;font-style:italic; }
+
+/* ── Onboard screen ── */
+#screen-onboard {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.onboard-card {
+  width: 100%; max-width: 480px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow);
+}
+.onboard-logo {
+  width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 18px;
+  background: linear-gradient(135deg,#6366f1,#8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900; color: #fff;
+}
+.onboard-title { font-size: 20px; font-weight: 800; color: var(--text); text-align: center; margin-bottom: 6px; }
+.onboard-sub   { font-size: 13px; color: var(--text2); text-align: center; line-height: 1.6; margin-bottom: 28px; }
+.onboard-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.onboard-step {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+}
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.step-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.step-text strong { color: var(--text); }
+.onboard-btns { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Goal hint ── */
+.goal-hint { font-size: 11px; color: var(--accent); margin-top: 4px; min-height: 14px; }
+
+/* ── Section nav ── */
+.sec-nav { display: flex; justify-content: space-between; margin-top: 6px; }
+
+/* ── Personal goals ── */
+.pg-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px; margin-bottom: 8px;
+}
+.pg-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.pg-target { font-size: 11px; color: var(--muted); }
+
+/* ── Bucket list priorities ── */
+.bp-high   { background:#fee2e2; color:#991b1b; }
+.bp-medium { background:#fef3c7; color:#92400e; }
+.bp-low    { background:#d1fae5; color:#065f46; }
+.bucket-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: 6px; transition: border-color 0.15s;
+}
+.bucket-row:hover { border-color: var(--warn); }
+.bucket-priority {
+  font-size: 10px; font-weight: 800; padding: 2px 8px;
+  border-radius: 20px; flex-shrink: 0; align-self: flex-start; margin-top: 3px;
+}
+.bucket-goal-link { font-size: 11px; color: var(--warn); flex-shrink: 0; align-self: flex-start; margin-top: 3px; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .sidebar { position: static; width: 100%; padding: 14px 16px; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #1e293b; }
+  .nav-links, .nav-group-label, .sidebar-footer { display: none; }
+  .brand { border: 0; padding: 0; margin: 0; }
+  .main { margin-left: 0; padding: 16px; }
+  .form-grid, .form-grid.cols-3, .kpi-row, .gen-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ ONBOARD SCREEN ═══════════════ -->
+<div id="screen-onboard">
+  <div style="position:fixed;top:16px;right:20px;z-index:100;">
+    <button class="theme-btn" onclick="toggleTheme()">🌙 Dark mode</button>
+  </div>
+  <div class="onboard-card" style="max-width:540px;">
+    <div class="onboard-logo">W</div>
+    <div class="onboard-title">👋 Welcome to Work Progress Tracker!</div>
+    <div class="onboard-sub">Your personal work-progress assistant. Here's everything this tool can do for you:</div>
+
+    <!-- Capability list -->
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+      <div class="onboard-step">
+        <div class="step-num">📥</div>
+        <div class="step-text"><strong>Upload your goals</strong> — add your checkpoint goals so every log entry links to a goal automatically.</div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">📝</div>
+        <div class="step-text"><strong>Log work in seconds</strong> — describe what you did, pick a goal, add hours. 30 seconds per entry.</div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">⚡</div>
+        <div class="step-text"><strong>Track tasks in progress</strong> — add what you're working on now, then mark it complete with an impact statement.</div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">🪣</div>
+        <div class="step-text"><strong>Bucket list</strong> — plan work you want to finish before year end, with priority and a target date.</div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">📊</div>
+        <div class="step-text"><strong>Generate your dashboard</strong> — a polished HTML report with goal progress, hours by category, and a <em>Save as PDF</em> button to share with your manager.</div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">✍️</div>
+        <div class="step-text"><strong>Draft your review in Bob Chat</strong> — ask Bob to write your H1 or annual review text from your logged work, ready to paste into your review form.</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:18px;padding:8px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
+      🔒 All data is stored locally on your machine — nothing is sent anywhere.
+    </div>
+
+    <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;">Get started:</div>
+    <div class="onboard-btns">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="startFresh()">✨ Start Fresh — set up my profile</button>
+      <button class="btn btn-outline" style="width:100%;justify-content:center;padding:12px;" onclick="document.getElementById('fi-load').click()">📂 Load Existing Data (JSON)</button>
+    </div>
+    <input type="file" id="fi-load" accept=".json" style="display:none" onchange="loadJSON(event)">
+
+    <div style="margin-top:16px;padding:12px 14px;background:var(--accent-bg);border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--text2);">
+      <strong style="color:var(--accent);">💡 Using IBM Bob?</strong>
+      Open a new Bob conversation and say <em>"I want to start tracking my work"</em> — Bob will guide you through the full setup step by step, including uploading your goals PDF.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP SCREEN ═══════════════ -->
+<div id="screen-app" style="display:none;" class="app">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon" id="sb-initials">W</div>
+      <div>
+        <div class="brand-name">Work Tracker</div>
+        <div class="brand-sub" id="sb-year">2026 · v<span id="sb-version">3.0</span></div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Sections</div>
+    <div class="nav-links">
+      <a class="active" onclick="showSection('profile',this)"><span class="nav-icon">👤</span> Profile</a>
+      <a onclick="showSection('goals',this)"><span class="nav-icon">🎯</span> Goals</a>
+      <a onclick="showSection('log',this)"><span class="nav-icon">📝</span> Log Work</a>
+      <a onclick="showSection('bucket',this)"><span class="nav-icon">🪣</span> Bucket List</a>
+      <a onclick="showSection('generate',this)"><span class="nav-icon">📊</span> Generate Dashboard</a>
+    </div>
+
+    <div class="nav-group-label" style="margin-top:20px;">Data</div>
+    <div class="nav-links">
+      <a onclick="saveJSON()"><span class="nav-icon">💾</span> Save JSON</a>
+      <a onclick="document.getElementById('fi-reload').click()"><span class="nav-icon">📂</span> Load JSON</a>
+      <a onclick="resetApp()" style="color:#ef444490;"><span class="nav-icon">↩</span> Start Over</a>
+    </div>
+    <input type="file" id="fi-reload" accept=".json" style="display:none" onchange="loadJSON(event)">
+
+    <div class="sidebar-footer">
+      Save your JSON, then ask Bob to generate your dashboard using it.
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="main-title">Work Tracker</div>
+        <div class="page-sub" id="main-sub">Track your work, goals and generate your dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-btn" onclick="toggleTheme()">🌙 Dark mode</button>
+        <button class="btn btn-outline btn-sm" onclick="saveJSON()">💾 Save JSON</button>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi kpi-1"><div class="kpi-num" id="kpi-goals">0</div><div class="kpi-label">Goals</div></div>
+      <div class="kpi kpi-2"><div class="kpi-num" id="kpi-logs">0</div><div class="kpi-label">Log Entries</div></div>
+      <div class="kpi kpi-3"><div class="kpi-num" id="kpi-hours">0</div><div class="kpi-label">Hours Logged</div></div>
+      <div class="kpi kpi-4"><div class="kpi-num" id="kpi-personal">0</div><div class="kpi-label">Personal Goals</div></div>
+      <div class="kpi kpi-5"><div class="kpi-num" id="kpi-bucket">0</div><div class="kpi-label">Bucket Items</div></div>
+    </div>
+
+    <!-- ═══ PROFILE ═══ -->
+    <section id="sec-profile" class="section active">
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#eef2ff;">👤</div>
+          <h2>Employee Profile</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Full Name *</label><input id="emp-name" type="text" placeholder="e.g. Alex Rivera" oninput="syncProfile()"></div>
+          <div class="field"><label>Year *</label><input id="emp-year" type="number" value="2026" oninput="syncProfile()"></div>
+          <div class="field"><label>Role / Job Title</label><input id="emp-role" type="text" placeholder="e.g. Cloud Support Engineer" oninput="syncProfile()"></div>
+          <div class="field"><label>Team</label><input id="emp-team" type="text" placeholder="e.g. Platform Reliability" oninput="syncProfile()"></div>
+          <div class="field"><label>Manager's Name</label><input id="emp-manager" type="text" placeholder="e.g. Jordan Lee" oninput="syncProfile()"></div>
+          <div class="field"><label>Location (optional)</label><input id="emp-location" type="text" placeholder="e.g. Austin, TX" oninput="syncProfile()"></div>
+        </div>
+      </div>
+      <div class="sec-nav">
+        <span></span>
+        <button class="btn btn-primary" onclick="goTo('goals')">Next: Goals →</button>
+      </div>
+    </section>
+
+    <!-- ═══ GOALS ═══ -->
+    <section id="sec-goals" class="section">
+      <!-- Checkpoint goals -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#eef2ff;">🎯</div>
+          <h2>Checkpoint Goals</h2>
+          <span class="card-badge" id="cp-count-badge">0 goals</span>
+        </div>
+
+        <!-- Mode toggle -->
+        <div class="goals-mode-bar">
+          <button class="goals-mode-btn active" id="gmode-upload" onclick="setGoalsMode('upload')">📎 Upload File</button>
+          <button class="goals-mode-btn" id="gmode-manual" onclick="setGoalsMode('manual');renderGoals()">✏️ Enter Manually</button>
+        </div>
+
+        <!-- Upload mode -->
+        <div id="goals-upload-area">
+          <div class="upload-zone" id="goals-drop-zone"
+               ondragover="event.preventDefault();this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleGoalsDrop(event)"
+               onclick="document.getElementById('goals-file-input').click()">
+            <input type="file" id="goals-file-input" accept=".pdf,.docx,.doc,.txt,.rtf" onchange="handleGoalsFile(event)">
+            <div class="up-icon">📂</div>
+            <div class="up-title">Drop your goals file here or click to browse</div>
+            <div class="up-sub">Goals will be extracted and added automatically</div>
+            <div class="up-pills">
+              <span class="up-pill">PDF</span>
+              <span class="up-pill">DOCX</span>
+              <span class="up-pill">TXT</span>
+              <span class="up-pill">RTF</span>
+            </div>
+          </div>
+          <div id="goals-parse-status" style="display:none;text-align:center;padding:20px;color:var(--accent);font-size:13px;font-weight:700;">
+            <div style="width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 10px;"></div>
+            Reading file…
+          </div>
+          <div id="goals-parsed-preview" style="display:none;" class="parsed-preview">
+            <div class="parsed-header">
+              <span class="parsed-title" id="parsed-file-label">✅ Goals detected</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-success btn-sm" onclick="importParsedGoals()">Import Selected</button>
+                <button class="btn btn-ghost btn-sm" onclick="clearParsedGoals()">Clear</button>
+              </div>
+            </div>
+            <div id="parsed-goals-rows"></div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;">
+            Or <button class="btn-link" onclick="setGoalsMode('manual');renderGoals()" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0;">enter goals manually</button>
+          </p>
+        </div>
+
+        <!-- Manual mode -->
+        <div id="goals-manual-area" style="display:none;">
+          <div id="cp-goals-list"></div>
+          <button class="add-btn" onclick="addCheckpointGoal()">+ Add Checkpoint Goal</button>
+        </div>
+      </div>
+
+      <!-- Personal goals -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#f5f3ff;">🌱</div>
+          <h2>Personal Goals</h2>
+          <span class="card-badge" id="pg-count-badge">0 goals</span>
+        </div>
+        <div id="pg-goals-list"></div>
+        <button class="add-btn" onclick="addPersonalGoal()">+ Add Personal Goal</button>
+      </div>
+
+      <div class="sec-nav">
+        <button class="btn btn-outline btn-sm" onclick="goTo('profile')">← Back</button>
+        <button class="btn btn-primary" onclick="goTo('log')">Next: Log Work →</button>
+      </div>
+    </section>
+
+    <!-- ═══ LOG WORK ═══ -->
+    <section id="sec-log" class="section">
+      <!-- Log form -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#f0fdf4;">✏️</div>
+          <h2>Log Your Work</h2>
+          <span class="card-badge">Quick entry</span>
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label>What did you work on? *</label>
+          <textarea id="log-entry" placeholder="Describe your work — e.g. resolved a customer escalation, delivered a training session, completed project milestone, logged learning hours…" oninput="autoMatchGoal()"></textarea>
+          <div class="goal-hint" id="goal-hint"></div>
+        </div>
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label>Linked Goal <span style="font-weight:400;text-transform:none;font-size:10px;">(auto-matched)</span></label>
+            <select id="log-goal"><option value="">— No specific goal —</option></select>
+          </div>
+          <div class="field">
+            <label>Hours Spent <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <input type="number" id="log-hours" min="0.25" max="24" step="0.25" placeholder="e.g. 2.5">
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="log-date">
+          </div>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;">
+          <button class="btn btn-primary" id="log-btn" onclick="submitLog()" style="flex:1;justify-content:center;">Log it ↵</button>
+        </div>
+      </div>
+
+      <!-- Log history -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#f0fdf4;">🔔</div>
+          <h2>Work Log</h2>
+          <span class="card-badge" id="log-count-badge">0 entries</span>
+        </div>
+        <div id="log-list"><div class="empty">No entries yet. Log your first work item above.</div></div>
+      </div>
+
+      <div class="sec-nav">
+        <button class="btn btn-outline btn-sm" onclick="goTo('goals')">← Back</button>
+        <button class="btn btn-success" onclick="goTo('bucket')">Bucket List →</button>
+      </div>
+    </section>
+
+    <!-- ═══ BUCKET LIST ═══ -->
+    <section id="sec-bucket" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#fffbeb;">🪣</div>
+          <h2>Bucket List</h2>
+          <span class="card-badge" id="bucket-count-badge">0 items</span>
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6;">
+          Things you plan to complete before year-end. Link each to a checkpoint goal and set a priority so nothing slips through.
+        </p>
+        <div id="bucket-list"></div>
+        <button class="add-btn" onclick="addBucketItem()">+ Add Bucket Item</button>
+      </div>
+
+      <div class="sec-nav">
+        <button class="btn btn-outline btn-sm" onclick="goTo('log')">← Back to Log</button>
+        <button class="btn btn-success" onclick="goTo('generate')">Generate Dashboard →</button>
+      </div>
+    </section>
+
+    <!-- ═══ GENERATE ═══ -->
+    <section id="sec-generate" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#fdf4ff;">📊</div>
+          <h2>Generate Dashboards</h2>
+          <span class="card-badge">From your data</span>
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;">
+          Your data is ready. Click a button below to generate a dashboard directly in your browser — no Bob required. The dashboard will open in a new tab.
+        </p>
+        <div class="gen-grid">
+          <div class="gen-card">
+            <div class="gen-icon">🚀</div>
+            <div class="gen-title">Full Progress Dashboard</div>
+            <div class="gen-desc">Complete overview with KPIs, work insights chart, hours by month, work board with all logged entries, health summary, and all checkpoint goals.</div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="generateFullDashboard()">Generate Full Dashboard</button>
+          </div>
+          <div class="gen-card">
+            <div class="gen-icon">🎯</div>
+            <div class="gen-title">Goals &amp; Work Summary</div>
+            <div class="gen-desc">Focused view of your checkpoint goals and personal goals with all linked work entries — ideal for mid-year or annual review conversations.</div>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;" onclick="generateGoalsDashboard()">Generate Goals Dashboard</button>
+
+         </div>
+       </div>
+     </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="icon-box" style="background:#fffbeb;">💾</div>
+          <h2>Save &amp; Share</h2>
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6;">
+          Save your data as a JSON file. You can reload it later, or share it with Bob to re-generate dashboards at any time.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveJSON()">💾 Save JSON File</button>
+          <button class="btn btn-outline" onclick="document.getElementById('fi-reload').click()">📂 Load JSON File</button>
+        </div>
+      </div>
+
+      <div class="sec-nav">
+        <button class="btn btn-outline btn-sm" onclick="goTo('bucket')">← Back to Bucket</button>
+        <span></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let profile = null; // the full JSON object
+
+const CAT_COLORS = {
+  'Business Outcomes': '#10b981',
+  'Skills':            '#6366f1',
+  'Behaviors':         '#f59e0b',
+  'Other':             '#94a3b8',
+};
+
+const CAT_OPTIONS = Object.keys(CAT_COLORS);
+
+const KEYWORD_MAP = [
+  { keys:['train','learn','cka','course','udemy','certif','skill','upskill'], cat:['Skills'] },
+  { keys:['project','deliver','client','customer','outcome','business','escalat','postmortem'], cat:['Business Outcomes'] },
+  { keys:['behavior','behaviour','process','conduct','teamwork','communication','adherence','office','onsite'], cat:['Behaviors'] },
+];
+
+// ═══════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelectorAll('.theme-btn').forEach(b => {
+    b.textContent = isDark ? '🌙 Dark mode' : '☀️ Light mode';
+  });
+  localStorage.setItem('wt-theme', isDark ? 'light' : 'dark');
+}
+
+(function() {
+  const saved = localStorage.getItem('wt-theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme','dark');
+    document.querySelectorAll('.theme-btn').forEach(b => b.textContent = '☀️ Light mode');
+  }
+})();
+
+// ═══════════════════════════════════════════════════════════
+// ONBOARD
+// ═══════════════════════════════════════════════════════════
+function startFresh() {
+  profile = {
+    version: '1.0',
+    employee: { name:'', role:'', team:'', manager:'', location:'', year: new Date().getFullYear() },
+    checkpointGoals: [],
+    personalGoals:   [],
+    workLog:         [],
+    currentWork:     [],
+    completed:       [],
+    bucket:          []
+  };
+  showApp();
+}
+
+// Sanitize descriptions that are just "Goal Description" label noise from PDF export
+function sanitizeGoalDescriptions(goals) {
+  (goals || []).forEach(g => {
+    if (g.description && /^(goal description\s*)+$/i.test(g.description.trim())) {
+      g.description = '';
+    }
+  });
+}
+
+function loadJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = ''; // reset before async so input can be reused
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      profile = JSON.parse(e.target.result);
+      profile.checkpointGoals = profile.checkpointGoals || [];
+      profile.personalGoals   = profile.personalGoals   || [];
+      profile.workLog         = profile.workLog         || [];
+      profile.currentWork     = profile.currentWork     || [];
+      profile.completed       = profile.completed       || [];
+      profile.bucket          = profile.bucket          || [];
+      sanitizeGoalDescriptions(profile.checkpointGoals);
+      showApp();
+      toast('✅ JSON loaded successfully');
+    } catch(ex) {
+      toast('❌ Could not parse JSON: ' + ex.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showApp() {
+  document.getElementById('screen-onboard').style.display = 'none';
+  document.getElementById('screen-app').style.display = 'flex';
+  loadProfileFields();
+  renderGoals();
+  renderLog();
+  renderBucket();
+  populateGoalDropdown();
+  updateKPIs();
+  document.getElementById('log-date').value = today();
+}
+
+function resetApp() {
+  if (!confirm('Start over? Unsaved changes will be lost.')) return;
+  profile = null;
+  document.getElementById('screen-onboard').style.display = '';
+  document.getElementById('screen-app').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goTo(id) {
+  const link = document.querySelector(`.nav-links a[onclick*="${id}"]`);
+  showSection(id, link);
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════
+function loadProfileFields() {
+  if (!profile) return;
+  const e = profile.employee;
+  document.getElementById('emp-name').value     = e.name     || '';
+  document.getElementById('emp-year').value     = e.year     || new Date().getFullYear();
+  document.getElementById('emp-role').value     = e.role     || '';
+  document.getElementById('emp-team').value     = e.team     || '';
+  document.getElementById('emp-manager').value  = e.manager  || '';
+  document.getElementById('emp-location').value = e.location || '';
+  syncProfile();
+}
+
+function syncProfile() {
+  if (!profile) return;
+  profile.employee.name     = document.getElementById('emp-name').value.trim();
+  profile.employee.year     = parseInt(document.getElementById('emp-year').value) || new Date().getFullYear();
+  profile.employee.role     = document.getElementById('emp-role').value.trim();
+  profile.employee.team     = document.getElementById('emp-team').value.trim();
+  profile.employee.manager  = document.getElementById('emp-manager').value.trim();
+  profile.employee.location = document.getElementById('emp-location').value.trim();
+
+  const name = profile.employee.name;
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) || 'W';
+  document.getElementById('sb-initials').textContent = initials;
+  document.getElementById('sb-year').textContent = profile.employee.year + ' · v' + (window.TRACKER_VERSION || '3.0');
+  document.getElementById('main-title').textContent = name ? name + ' — Work Tracker' : 'Work Tracker';
+  document.getElementById('main-sub').textContent = [profile.employee.role, profile.employee.team].filter(Boolean).join(' · ') || 'Track your work, goals and generate your dashboard';
+}
+
+// ═══════════════════════════════════════════════════════════
+// GOALS
+// ═══════════════════════════════════════════════════════════
+function uid() { return Math.random().toString(16).slice(2,10); }
+
+function catOptions(selected) {
+  return CAT_OPTIONS.map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('');
+}
+
+function addCheckpointGoal() {
+  const goal = { id: 'goal-' + uid(), title:'', description:'', category:'Business Outcomes', status:'in-progress', h1Review:'', managerH1:'' };
+  profile.checkpointGoals.push(goal);
+  openGoalEdits.add(goal.id);
+  renderGoals();
+  updateKPIs();
+  populateGoalDropdown();
+}
+
+function removeCheckpointGoal(id) {
+  profile.checkpointGoals = profile.checkpointGoals.filter(g => g.id !== id);
+  renderGoals(); updateKPIs(); populateGoalDropdown();
+}
+
+function addPersonalGoal() {
+  const goal = { id: 'pg-' + uid(), title:'', category:'Personal Development', targetDate:'', notes:'' };
+  profile.personalGoals.push(goal);
+  openGoalEdits.add(goal.id);
+  renderGoals(); updateKPIs(); populateGoalDropdown();
+}
+
+function removePersonalGoal(id) {
+  profile.personalGoals = profile.personalGoals.filter(g => g.id !== id);
+  renderGoals(); updateKPIs(); populateGoalDropdown();
+}
+
+// track which goal panels are open
+const openGoalEdits = new Set();
+const openGoalLogs  = new Set();
+
+function toggleGoalLog(id) {
+  if (openGoalLogs.has(id)) openGoalLogs.delete(id);
+  else openGoalLogs.add(id);
+  renderGoals();
+}
+
+function submitGoalLog(goalId) {
+  const entryEl = document.getElementById('gl-entry-' + goalId);
+  const hoursEl = document.getElementById('gl-hours-' + goalId);
+  const dateEl  = document.getElementById('gl-date-'  + goalId);
+  const entry   = entryEl ? entryEl.value.trim() : '';
+  if (!entry) { toast('Please describe what you worked on.'); return; }
+  const hours = parseFloat(hoursEl.value) || null;
+  const date  = dateEl.value || today();
+  const isPersonal = (profile.personalGoals || []).some(g => g.id === goalId);
+  profile.workLog.unshift({
+    id: 'log-' + uid(), date, entry,
+    timeSpentHours: hours,
+    goalId:         !isPersonal ? goalId : null,
+    personalGoalId: isPersonal  ? goalId : null,
+  });
+  openGoalLogs.delete(goalId);
+  renderLog();
+  renderGoals();
+  updateKPIs();
+  toast('✅ Work logged!');
+}
+
+function toggleGoalEdit(id) {
+  if (openGoalEdits.has(id)) openGoalEdits.delete(id);
+  else openGoalEdits.add(id);
+  renderGoals();
+}
+
+function renderGoals() {
+  if (!profile) return;
+  const cpList = document.getElementById('cp-goals-list');
+  const pgList = document.getElementById('pg-goals-list');
+
+  // Auto-switch to manual/list mode when goals are already loaded
+  if (profile.checkpointGoals.length) setGoalsMode('manual');
+
+  // ── Checkpoint goals ──────────────────────────────────────
+  if (!profile.checkpointGoals.length) {
+    cpList.innerHTML = '<div class="empty">No checkpoint goals yet. Add one below or upload a file.</div>';
+  } else {
+    const statusClass = { 'in-progress': 'gs-inprogress', 'completed': 'gs-completed', 'planned': 'gs-planned' };
+    const statusLabel = { 'in-progress': 'In Progress', 'completed': 'Completed', 'planned': 'Planned' };
+    cpList.innerHTML = profile.checkpointGoals.map((g, i) => {
+      const isOpen = openGoalEdits.has(g.id);
+      const sc = statusClass[g.status] || 'gs-planned';
+      const sl = statusLabel[g.status] || 'In Progress';
+      const row = `<div class="goal-row" id="cp-row-${g.id}">
+        <span class="goal-row-num">#${i + 1}</span>
+        <div class="goal-row-info">
+          <span class="goal-row-title" title="${esc(g.title)}">${esc(g.title) || '<span style="color:var(--muted);font-style:italic;">Untitled goal</span>'}</span>
+          ${g.description ? `<span class="goal-row-desc" title="${esc(g.description)}">${esc(g.description)}</span>` : ''}
+        </div>
+        <span class="goal-row-cat">${esc(g.category)}</span>
+        <span class="goal-row-status ${sc}">${sl}</span>
+        <div class="goal-row-actions">
+          <button class="icon-btn" style="color:#10b981;" onclick="toggleGoalLog('${g.id}')" title="Log work">+ Log</button>
+          <button class="icon-btn edit" onclick="toggleGoalEdit('${g.id}')" title="${isOpen ? 'Collapse' : 'Edit'}">${isOpen ? '▲' : '✏️'}</button>
+          <button class="icon-btn remove" onclick="removeCheckpointGoal('${g.id}')" title="Remove">🗑</button>
+        </div>
+      </div>`;
+      const isLogOpen = openGoalLogs.has(g.id);
+      const logPanel = isLogOpen ? `<div style="border:1.5px solid #d1fae5;border-radius:10px;padding:14px 16px;background:#f0fdf4;margin-bottom:2px;">
+        <div style="font-size:11px;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">+ Log work for this goal</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <textarea id="gl-entry-${g.id}" rows="2" placeholder="What did you work on?" style="width:100%;border:1px solid #a7f3d0;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="gl-hours-${g.id}" min="0.25" max="24" step="0.25" placeholder="Hours (optional)" style="width:160px;border:1px solid #a7f3d0;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;">
+            <input type="date" id="gl-date-${g.id}" value="${today()}" style="flex:1;border:1px solid #a7f3d0;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;">
+            <button class="btn btn-primary btn-sm" style="background:#10b981;border-color:#10b981;white-space:nowrap;" onclick="submitGoalLog('${g.id}')">Log it ↵</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleGoalLog('${g.id}')">Cancel</button>
+          </div>
+        </div>
+      </div>` : '';
+      if (!isOpen) return logPanel + row;
+      const panel = `<div class="goal-edit-panel" id="cp-edit-${g.id}">
+        <div class="form-grid">
+          <div class="field field-full"><label>Goal Title *</label>
+            <input type="text" value="${esc(g.title)}" placeholder="e.g. Complete 2+ customer projects"
+              oninput="profile.checkpointGoals.find(x=>x.id==='${g.id}').title=this.value;populateGoalDropdown();document.querySelector('#cp-row-${g.id} .goal-row-title').innerHTML=this.value?this.value:'<span style=\\'color:var(--muted);font-style:italic;\\'>Untitled goal</span>'">
+          </div>
+          <div class="field"><label>Category</label>
+            <select onchange="profile.checkpointGoals.find(x=>x.id==='${g.id}').category=this.value;renderGoals()">
+              ${catOptions(g.category)}
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select onchange="profile.checkpointGoals.find(x=>x.id==='${g.id}').status=this.value;renderGoals()">
+              <option value="in-progress" ${g.status==='in-progress'?'selected':''}>In Progress</option>
+              <option value="completed"   ${g.status==='completed'?'selected':''}>Completed</option>
+              <option value="planned"     ${g.status==='planned'?'selected':''}>Planned</option>
+            </select>
+          </div>
+          <div class="field"><label>Target Hours <span style="font-weight:400;text-transform:none;font-size:10px;">(for progress bar)</span></label>
+            <input type="number" min="1" max="10000" placeholder="10"
+              value="${g.targetHours||''}"
+              oninput="profile.checkpointGoals.find(x=>x.id==='${g.id}').targetHours=parseFloat(this.value)||null;renderGoals()">
+          </div>
+          <div class="field field-full"><label>Description <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <textarea rows="2" placeholder="Brief description of this goal…"
+              oninput="profile.checkpointGoals.find(x=>x.id==='${g.id}').description=this.value">${esc(g.description)}</textarea>
+          </div>
+          <div class="field field-full"><label>Your H1 Review / Self-Assessment <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <textarea rows="3" placeholder="What did you achieve against this goal in H1?"
+              oninput="profile.checkpointGoals.find(x=>x.id==='${g.id}').h1Review=this.value">${esc(g.h1Review||'')}</textarea>
+          </div>
+          <div class="field field-full"><label>Manager's H1 Comments <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <textarea rows="3" placeholder="Manager feedback on this goal…"
+              oninput="profile.checkpointGoals.find(x=>x.id==='${g.id}').managerH1=this.value">${esc(g.managerH1||'')}</textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="toggleGoalEdit('${g.id}')">✓ Done</button>
+        </div>
+      </div>`;
+      return logPanel + row + panel;
+    }).join('');
+  }
+
+  // ── Personal goals ────────────────────────────────────────
+  if (!profile.personalGoals.length) {
+    pgList.innerHTML = '<div class="empty">No personal goals yet.</div>';
+  } else {
+    pgList.innerHTML = profile.personalGoals.map((g, i) => {
+      const isOpen = openGoalEdits.has(g.id);
+      const row = `<div class="goal-row" id="pg-row-${g.id}">
+        <span class="goal-row-num" style="color:#8b5cf6;background:#f5f3ff;align-self:flex-start;margin-top:2px;">#${i + 1}</span>
+        <div class="goal-row-info">
+          <span class="goal-row-title" title="${esc(g.title)}">${esc(g.title) || '<span style="color:var(--muted);font-style:italic;">Untitled goal</span>'}</span>
+          ${g.notes ? `<span class="goal-row-desc" title="${esc(g.notes)}">${esc(g.notes)}</span>` : ''}
+        </div>
+        <span class="goal-row-cat">${esc(g.category || '')}</span>
+        ${g.targetDate ? `<span class="goal-row-cat" style="align-self:flex-start;margin-top:3px;">🗓 ${g.targetDate}</span>` : ''}
+        <div class="goal-row-actions">
+          <button class="icon-btn" style="color:#8b5cf6;" onclick="toggleGoalLog('${g.id}')" title="Log work">+ Log</button>
+          <button class="icon-btn edit" onclick="toggleGoalEdit('${g.id}')" title="${isOpen ? 'Collapse' : 'Edit'}">${isOpen ? '▲' : '✏️'}</button>
+          <button class="icon-btn remove" onclick="removePersonalGoal('${g.id}')" title="Remove">🗑</button>
+        </div>
+      </div>`;
+      const isPLogOpen = openGoalLogs.has(g.id);
+      const pgLogPanel = isPLogOpen ? `<div style="border:1.5px solid #ede9fe;border-radius:10px;padding:14px 16px;background:#faf5ff;margin-bottom:2px;">
+        <div style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">+ Log work for this goal</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <textarea id="gl-entry-${g.id}" rows="2" placeholder="What did you work on?" style="width:100%;border:1px solid #c4b5fd;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="gl-hours-${g.id}" min="0.25" max="24" step="0.25" placeholder="Hours (optional)" style="width:160px;border:1px solid #c4b5fd;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;">
+            <input type="date" id="gl-date-${g.id}" value="${today()}" style="flex:1;border:1px solid #c4b5fd;border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;">
+            <button class="btn btn-primary btn-sm" style="background:#8b5cf6;border-color:#8b5cf6;white-space:nowrap;" onclick="submitGoalLog('${g.id}')">Log it ↵</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleGoalLog('${g.id}')">Cancel</button>
+          </div>
+        </div>
+      </div>` : '';
+      if (!isOpen) return pgLogPanel + row;
+      const panel = `<div class="goal-edit-panel" style="border-color:#8b5cf6;" id="pg-edit-${g.id}">
+        <div class="form-grid">
+          <div class="field field-full"><label>Goal Title *</label>
+            <input type="text" value="${esc(g.title)}" placeholder="e.g. Certified Kubernetes Administrator (CKA)"
+              oninput="profile.personalGoals.find(x=>x.id==='${g.id}').title=this.value;populateGoalDropdown();document.querySelector('#pg-row-${g.id} .goal-row-title').innerHTML=this.value?this.value:'<span style=\\'color:var(--muted);font-style:italic;\\'>Untitled goal</span>'">
+          </div>
+          <div class="field"><label>Category</label>
+            <input type="text" value="${esc(g.category||'')}" placeholder="e.g. Certification"
+              oninput="profile.personalGoals.find(x=>x.id==='${g.id}').category=this.value">
+          </div>
+          <div class="field"><label>Target Date <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <input type="date" value="${g.targetDate||''}"
+              onchange="profile.personalGoals.find(x=>x.id==='${g.id}').targetDate=this.value">
+          </div>
+          <div class="field field-full"><label>Notes / Progress <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <textarea rows="2" placeholder="Current progress or notes…"
+              oninput="profile.personalGoals.find(x=>x.id==='${g.id}').notes=this.value">${esc(g.notes||'')}</textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="toggleGoalEdit('${g.id}')">✓ Done</button>
+        </div>
+      </div>`;
+      return pgLogPanel + row + panel;
+    }).join('');
+  }
+
+  document.getElementById('cp-count-badge').textContent = profile.checkpointGoals.length + ' goals';
+  document.getElementById('pg-count-badge').textContent = profile.personalGoals.length + ' goals';
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════════════════════
+function populateGoalDropdown() {
+  if (!profile) return;
+  const sel = document.getElementById('log-goal');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— No specific goal —</option>';
+  if (profile.checkpointGoals.length) {
+    const grp = document.createElement('optgroup');
+    grp.label = 'Checkpoint Goals';
+    profile.checkpointGoals.forEach(g => {
+      const o = document.createElement('option');
+      o.value = g.id; o.textContent = g.title || '(untitled)';
+      grp.appendChild(o);
+    });
+    sel.appendChild(grp);
+  }
+  if (profile.personalGoals.length) {
+    const grp = document.createElement('optgroup');
+    grp.label = '🌱 Personal Goals';
+    profile.personalGoals.forEach(g => {
+      const o = document.createElement('option');
+      o.value = g.id; o.textContent = g.title || '(untitled)';
+      grp.appendChild(o);
+    });
+    sel.appendChild(grp);
+  }
+  if (cur) sel.value = cur;
+}
+
+function autoMatchGoal() {
+  if (!profile) return;
+  const text = document.getElementById('log-entry').value.toLowerCase();
+  if (!text.trim()) { document.getElementById('goal-hint').textContent = ''; return; }
+  const goals = profile.checkpointGoals || [];
+  let best = null, bestScore = 0;
+  for (const rule of KEYWORD_MAP) {
+    if (!rule.keys.some(k => text.includes(k))) continue;
+    const cands = goals.filter(g => rule.cat.some(c => g.category.toLowerCase().includes(c.toLowerCase())));
+    for (const g of cands) {
+      const words = g.title.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+      const score = words.filter(w => text.includes(w)).length + 1;
+      if (score > bestScore) { bestScore = score; best = g; }
+    }
+  }
+  for (const g of goals) {
+    const words = g.title.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+    const score = words.filter(w => text.includes(w)).length;
+    if (score > bestScore) { bestScore = score; best = g; }
+  }
+  for (const g of (profile.personalGoals || [])) {
+    const words = g.title.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+    let score = words.filter(w => text.includes(w)).length;
+    if (text.includes('cka') || text.includes('kubernetes') || text.includes('k8s')) score += 3;
+    if (score > bestScore) { bestScore = score; best = g; }
+  }
+  const sel = document.getElementById('log-goal');
+  const hint = document.getElementById('goal-hint');
+  if (best && bestScore > 0) {
+    sel.value = best.id;
+    hint.textContent = 'Auto-matched → ' + best.title;
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function submitLog() {
+  const entry = document.getElementById('log-entry').value.trim();
+  if (!entry) { toast('Please describe what you worked on.'); return; }
+  const goalId = document.getElementById('log-goal').value || null;
+  const hours  = parseFloat(document.getElementById('log-hours').value) || null;
+  const date   = document.getElementById('log-date').value || today();
+  const isPersonal = goalId && (profile.personalGoals || []).some(g => g.id === goalId);
+  const logEntry = {
+    id: 'log-' + uid(), date, entry,
+    timeSpentHours: hours,
+    goalId:         (!isPersonal && goalId) ? goalId : null,
+    personalGoalId: (isPersonal  && goalId) ? goalId : null
+  };
+  profile.workLog.unshift(logEntry);
+  document.getElementById('log-entry').value = '';
+  document.getElementById('log-hours').value = '';
+  document.getElementById('log-goal').value  = '';
+  document.getElementById('goal-hint').textContent = '';
+  document.getElementById('log-date').value  = today();
+  renderLog();
+  updateKPIs();
+  toast('✅ Work logged!');
+}
+
+function removeLogEntry(id) {
+  profile.workLog = profile.workLog.filter(l => l.id !== id);
+  renderLog(); updateKPIs();
+}
+
+function editLogEntry(id) {
+  // Replace the log item row with an inline edit form
+  const el = document.getElementById('log-item-' + id);
+  if (!el) return;
+  const l = profile.workLog.find(x => x.id === id);
+  if (!l) return;
+  const allGoals = [...(profile.checkpointGoals||[]), ...(profile.personalGoals||[])];
+  const goalOpts = '<option value="">— No goal —</option>' +
+    allGoals.map(g => `<option value="${g.id}"${(l.goalId===g.id||l.personalGoalId===g.id)?' selected':''}>${esc(g.title)}</option>`).join('');
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%;padding:4px 0;">
+      <textarea id="le-entry-${id}" rows="2" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;">${esc(l.entry)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="le-goal-${id}" style="flex:1;min-width:140px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;">${goalOpts}</select>
+        <input type="number" id="le-hours-${id}" value="${l.timeSpentHours||''}" min="0.25" max="24" step="0.25" placeholder="Hours" style="width:100px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;">
+        <input type="date" id="le-date-${id}" value="${l.date||''}" style="width:140px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;">
+        <button class="btn btn-primary btn-sm" onclick="saveLogEdit('${id}')">Save</button>
+        <button class="btn btn-outline btn-sm" onclick="renderLog()">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function saveLogEdit(id) {
+  const l = profile.workLog.find(x => x.id === id);
+  if (!l) return;
+  const entry = (document.getElementById('le-entry-' + id)||{}).value?.trim();
+  if (!entry) { toast('Entry cannot be empty.'); return; }
+  const goalId = (document.getElementById('le-goal-'  + id)||{}).value || null;
+  const hours  = parseFloat((document.getElementById('le-hours-' + id)||{}).value) || null;
+  const date   = (document.getElementById('le-date-'  + id)||{}).value || today();
+  const isPersonal = goalId && (profile.personalGoals||[]).some(g => g.id === goalId);
+  l.entry          = entry;
+  l.timeSpentHours = hours;
+  l.date           = date;
+  l.goalId         = (!isPersonal && goalId) ? goalId : null;
+  l.personalGoalId = (isPersonal  && goalId) ? goalId : null;
+  renderLog();
+  renderGoals();
+  updateKPIs();
+  toast('✅ Entry updated!');
+}
+
+function renderLog() {
+  if (!profile) return;
+  const list = document.getElementById('log-list');
+  if (!profile.workLog.length) {
+    list.innerHTML = '<div class="empty">No entries yet. Log your first work item above.</div>';
+  } else {
+    const allGoals = [...(profile.checkpointGoals||[]), ...(profile.personalGoals||[])];
+    list.innerHTML = profile.workLog.map(l => {
+      const g = allGoals.find(x => x.id === (l.goalId || l.personalGoalId));
+      const isP = !!(profile.personalGoals||[]).find(x => x.id === l.personalGoalId);
+      return `<div class="log-item" id="log-item-${l.id}">
+        <div class="log-dot">📝</div>
+        <div class="log-body">
+          <div class="log-text">${esc(l.entry)}</div>
+          <div class="log-meta">${l.timeSpentHours ? l.timeSpentHours + 'h · ' : ''}${g ? (isP?'🌱 ':'') + esc(g.title) : 'No goal linked'}</div>
+        </div>
+        <div class="log-date">${l.date}</div>
+        <button class="log-remove" onclick="editLogEntry('${l.id}')" title="Edit" style="opacity:0.5;font-size:13px;margin-right:2px;">✏️</button>
+        <button class="log-remove" onclick="removeLogEntry('${l.id}')" title="Remove">✕</button>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('log-count-badge').textContent = profile.workLog.length + ' entries';
+}
+
+function updateKPIs() {
+  if (!profile) return;
+  document.getElementById('kpi-goals').textContent    = (profile.checkpointGoals||[]).length;
+  document.getElementById('kpi-logs').textContent     = (profile.workLog||[]).length;
+  document.getElementById('kpi-personal').textContent = (profile.personalGoals||[]).length;
+  document.getElementById('kpi-bucket').textContent   = (profile.bucket||[]).length;
+  const hrs = (profile.workLog||[]).reduce((a,l) => a + (l.timeSpentHours||0), 0);
+  document.getElementById('kpi-hours').textContent    = hrs % 1 === 0 ? hrs : hrs.toFixed(1);
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUCKET LIST
+// ═══════════════════════════════════════════════════════════
+const openBucketEdits = new Set();
+
+function addBucketItem() {
+  const item = {
+    id: 'bucket-' + uid(),
+    title: '', description: '',
+    goalId: null, priority: 'medium',
+    targetDate: '', status: 'planned'
+  };
+  profile.bucket.push(item);
+  openBucketEdits.add(item.id);
+  renderBucket();
+  updateKPIs();
+}
+
+function removeBucketItem(id) {
+  profile.bucket = profile.bucket.filter(b => b.id !== id);
+  openBucketEdits.delete(id);
+  renderBucket();
+  updateKPIs();
+}
+
+function toggleBucketEdit(id) {
+  if (openBucketEdits.has(id)) openBucketEdits.delete(id);
+  else openBucketEdits.add(id);
+  renderBucket();
+}
+
+function bucketGoalOptions(selectedId) {
+  const cpGoals = profile.checkpointGoals || [];
+  if (!cpGoals.length) return '<option value="">— No goals yet —</option>';
+  return '<option value="">— No specific goal —</option>' +
+    cpGoals.map(g => `<option value="${g.id}" ${g.id === selectedId ? 'selected' : ''}>${esc(g.title||'(untitled)')}</option>`).join('');
+}
+
+function renderBucket() {
+  if (!profile) return;
+  const list = document.getElementById('bucket-list');
+  if (!list) return;
+  const items = profile.bucket || [];
+
+  const prioClass = { high: 'bp-high', medium: 'bp-medium', low: 'bp-low' };
+  const prioLabel = { high: '🔴 High', medium: '🟡 Medium', low: '🟢 Low' };
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">No bucket items yet. Add one below.</div>';
+  } else {
+    list.innerHTML = items.map((b, i) => {
+      const pc  = prioClass[b.priority] || 'bp-medium';
+      const pl  = prioLabel[b.priority] || '🟡 Medium';
+      const linkedGoal = (profile.checkpointGoals||[]).find(g => g.id === b.goalId);
+      const isOpen = openBucketEdits.has(b.id);
+
+      const row = `<div class="bucket-row" id="bucket-row-${b.id}">
+        <span class="goal-row-num" style="color:#f59e0b;background:#fef3c7;">#${i+1}</span>
+        <div class="goal-row-info">
+          <span class="goal-row-title" title="${esc(b.title)}">${esc(b.title) || '<span style="color:var(--muted);font-style:italic;">Untitled item</span>'}</span>
+          ${b.description ? `<span class="goal-row-desc" title="${esc(b.description)}">${esc(b.description)}</span>` : ''}
+        </div>
+        ${linkedGoal ? `<span class="bucket-goal-link" title="${esc(linkedGoal.title)}">🎯 ${esc(linkedGoal.title)}</span>` : ''}
+        ${b.targetDate ? `<span class="goal-row-cat">🗓 ${b.targetDate}</span>` : ''}
+        <span class="bucket-priority ${pc}">${pl}</span>
+        <div class="goal-row-actions">
+          <button class="icon-btn edit" onclick="toggleBucketEdit('${b.id}')" title="${isOpen ? 'Collapse' : 'Edit'}">${isOpen ? '▲' : '✏️'}</button>
+          <button class="icon-btn remove" onclick="removeBucketItem('${b.id}')" title="Remove">🗑</button>
+        </div>
+      </div>`;
+
+      if (!isOpen) return row;
+
+      const panel = `<div class="goal-edit-panel" style="border-color:#f59e0b;" id="bucket-edit-${b.id}">
+        <div class="form-grid">
+          <div class="field field-full"><label>Title *</label>
+            <input type="text" value="${esc(b.title)}" placeholder="e.g. Complete AWS certification module"
+              oninput="profile.bucket.find(x=>x.id==='${b.id}').title=this.value;document.querySelector('#bucket-row-${b.id} .goal-row-title').innerHTML=this.value?this.value:'<span style=\\'color:var(--muted);font-style:italic;\\'>Untitled item</span>'">
+          </div>
+          <div class="field"><label>Priority</label>
+            <select onchange="profile.bucket.find(x=>x.id==='${b.id}').priority=this.value;renderBucket()">
+              <option value="high"   ${b.priority==='high'   ?'selected':''}>🔴 High</option>
+              <option value="medium" ${b.priority==='medium' ?'selected':''}>🟡 Medium</option>
+              <option value="low"    ${b.priority==='low'    ?'selected':''}>🟢 Low</option>
+            </select>
+          </div>
+          <div class="field"><label>Target Date <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <input type="date" value="${b.targetDate||''}"
+              onchange="profile.bucket.find(x=>x.id==='${b.id}').targetDate=this.value">
+          </div>
+          <div class="field"><label>Linked Goal <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <select onchange="profile.bucket.find(x=>x.id==='${b.id}').goalId=this.value||null;renderBucket()">
+              ${bucketGoalOptions(b.goalId)}
+            </select>
+          </div>
+          <div class="field field-full"><label>Description <span style="font-weight:400;text-transform:none;font-size:10px;">(optional)</span></label>
+            <textarea rows="2" placeholder="Brief description…"
+              oninput="profile.bucket.find(x=>x.id==='${b.id}').description=this.value">${esc(b.description||'')}</textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="toggleBucketEdit('${b.id}')">✓ Done</button>
+        </div>
+      </div>`;
+
+      return row + panel;
+    }).join('');
+  }
+
+  document.getElementById('bucket-count-badge').textContent = items.length + ' items';
+}
+
+// ═══════════════════════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════════════════════
+function today() { return new Date().toISOString().slice(0,10); }
+function esc(s) { return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function saveJSON() {
+  syncProfile();
+  const name = profile.employee.name || 'work-tracker';
+  const safe = name.toLowerCase().replace(/\s+/g,'-');
+  const blob = new Blob([JSON.stringify(profile,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = safe + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('💾 JSON saved as ' + safe + '.json');
+}
+
+function toast(msg, dur=2600) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    const sec = document.getElementById('sec-log');
+    if (sec && sec.classList.contains('active')) submitLog();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('log-date').value = today();
+});
+
+// ═══════════════════════════════════════════════════════════
+// GOALS FILE UPLOAD
+// ═══════════════════════════════════════════════════════════
+
+let parsedGoalLines = []; // structured: [{title, section, dueDate, status}]
+
+function setGoalsMode(mode) {
+  const isUpload = mode === 'upload';
+  document.getElementById('goals-upload-area').style.display = isUpload ? '' : 'none';
+  document.getElementById('goals-manual-area').style.display = isUpload ? 'none' : '';
+  document.getElementById('gmode-upload').classList.toggle('active', isUpload);
+  document.getElementById('gmode-manual').classList.toggle('active', !isUpload);
+  // Do NOT call renderGoals() here — callers are responsible for rendering
+}
+
+function handleGoalsDrop(event) {
+  event.preventDefault();
+  document.getElementById('goals-drop-zone').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (file) processGoalsFile(file);
+}
+
+function handleGoalsFile(event) {
+  const file = event.target.files[0];
+  if (file) processGoalsFile(file);
+  event.target.value = '';
+}
+
+async function processGoalsFile(file) {
+  const name = file.name.toLowerCase();
+  const status = document.getElementById('goals-parse-status');
+  const preview = document.getElementById('goals-parsed-preview');
+  preview.style.display = 'none';
+  status.style.display = 'block';
+
+  try {
+    let text = '';
+    if (name.endsWith('.txt')) {
+      text = await file.text();
+    } else if (name.endsWith('.pdf')) {
+      text = await extractTextFromPDF(file);
+    } else if (name.endsWith('.docx') || name.endsWith('.doc')) {
+      text = await extractTextFromDOCX(file);
+    } else if (name.endsWith('.rtf')) {
+      text = await extractTextFromRTF(file);
+    } else {
+      toast('⚠️ Unsupported file type. Use PDF, DOCX, or TXT.');
+      status.style.display = 'none';
+      return;
+    }
+    // Store raw text globally so debug dump button can expose it
+    window._lastGoalRawText = text;
+    parseGoalLines(text, file.name);
+  } catch (err) {
+    toast('❌ Could not read file: ' + err.message);
+  }
+  status.style.display = 'none';
+}
+
+function dumpRawGoalText() {
+  if (!window._lastGoalRawText) { toast('Upload a file first.'); return; }
+  const w = window.open('', '_blank');
+  w.document.write('<pre style="white-space:pre-wrap;font-size:12px;font-family:monospace;padding:16px;">' +
+    window._lastGoalRawText.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</pre>');
+  w.document.title = 'Raw PDF text dump';
+}
+
+// ── PDF text extraction — y-position line grouping (preserves real newlines) ─
+async function extractTextFromPDF(file) {
+  if (!window.pdfjsLib) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  const ab  = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+  let out   = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page    = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    let lastY = null;
+    const chunks = [];
+    content.items.forEach(item => {
+      const y = item.transform ? Math.round(item.transform[5]) : 0;
+      if (lastY !== null && Math.abs(y - lastY) > 3) chunks.push('\n');
+      chunks.push(item.str);
+      lastY = y;
+    });
+    out += chunks.join('') + '\n\n';
+  }
+  return out;
+}
+
+// ── RTF text extraction (strip control words) ──────────────────────────────
+async function extractTextFromRTF(file) {
+  const raw = await file.text();
+  // Strip RTF control words, groups, and binary data; collapse whitespace
+  let text = raw
+    .replace(/\\\n/g, '\n')
+    .replace(/\\[a-z]+\-?\d*[ ]?/gi, ' ')
+    .replace(/[{}\\]/g, ' ')
+    .replace(/\r\n|\r/g, '\n')
+    .replace(/ {2,}/g, ' ');
+  return text;
+}
+
+// ── DOCX text extraction (mammoth via CDN, lazy-loaded) ────────────────────
+async function extractTextFromDOCX(file) {
+  if (!window.mammoth) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+  }
+  const ab = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer: ab });
+  return result.value;
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Failed to load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+// ── Parse text into structured goal objects ──────────────────────────────────
+function parseGoalLines(text, filename) {
+  const extracted = [];
+
+  const sfCatMap = {
+    'skills':            'Skills',
+    'business outcomes': 'Business Outcomes',
+    'behaviors':         'Behaviors',
+    'behaviours':        'Behaviors',
+  };
+
+  // ── Strategy 1: "Goal Plan:" block structure ──────────
+  // Works because y-position PDF extraction now preserves real newlines.
+  // Each block starts after "Goal Plan:" and has lines:
+  //   Category: SECTION  Owner: NAME  Print Date: DATE
+  //   GOAL_TITLE
+  //   (Private)  Updated: DATE  Status: STATUS  Due Date: DATE
+  //   DESCRIPTION lines...
+  const blocks = text.split(/Goal Plan:/i).slice(1);
+  if (blocks.length > 0) {
+    blocks.forEach(block => {
+      // Extract section/category
+      const catM  = block.match(/Category\s*:\s*([A-Za-z\s]+?)(?:Owner:|Print Date:|$)/i);
+      const rawC  = catM ? catM[1].trim().toLowerCase() : '';
+      const section = sfCatMap[rawC] || guessCatFromText(block);
+
+      // Extract due date
+      const ddM   = block.match(/Due Date\s*:?\s*([A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})/i);
+      const dueDate = ddM ? ddM[1].trim() : '';
+
+      // Extract status
+      const stM   = block.match(/\bStatus\s*:?\s*(In\s*Progress|Completed?|Done|Planned?|Not\s*Started)\b/i);
+      const rawSt = stM ? stM[1].toLowerCase() : 'in progress';
+      const status = rawSt.includes('complet') || rawSt === 'done' ? 'completed'
+                   : rawSt.includes('plan') || rawSt.includes('not') ? 'planned'
+                   : 'in-progress';
+
+      // Extract description: content that appears AFTER the due date value line.
+      // In goal-plan PDFs the description is plain lines after "Dec 31, YYYY" with no label.
+      // "Goal Description" only appears as an empty-field placeholder — discard it.
+      const afterDue = block.replace(/^[\s\S]*?Due Date\s*\n[\s\S]*?\n/i, '\n'); // drop everything up to and including the due-date value line
+      const descLines = afterDue.split('\n')
+        .map(l => l.trim())
+        .filter(l =>
+          l.length > 0 &&
+          !/^(Goal Description|Goal Plan|Category|Owner|Print Date|Status|Due Date|Updated|In Progress|Completed|Planned|Firefox|https?:|Dec\s+31|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|\d{4}|\d+ of \d+)/i.test(l)
+        );
+      const description = descLines.join(' ').trim();
+
+      // Filter lines to find the goal title:
+      // Remove header boilerplate and metadata (NOT content description lines)
+      const noiseRe = /^(Goal Plan|Category|Owner|Print Date|Status|Due Date|In Progress|Completed|Updated|Dec 31|Dec|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|\d{4}|Firefox|https?:|Private|\(Private\)|Goal Description|\d+ of \d+)/i;
+      const lines = block.split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 4 && !noiseRe.test(l));
+
+      if (!lines.length) return;
+      // Strip trailing "(Private)" or "(private)" appended by the PDF export
+      const title = lines[0].replace(/\s*\(private\)\s*$/i, '').trim();
+      if (title.length > 3 && title.length < 220) {
+        extracted.push({ title, section, dueDate, status, description });
+      }
+    });
+  }
+
+  // ── Strategy 2: bullet / numbered list ──────────────────────────────────
+  if (!extracted.length) {
+    text.split('\n').map(l => l.trim()).forEach(line => {
+      const m = line.match(/^[•\-\*◦○▪▸►➤\d]+\.?\s+(.{10,200})$/);
+      if (m) extracted.push({
+        title: m[1].trim(),
+        section: guessCatFromText(m[1]),
+        dueDate: '',
+        status: 'in-progress'
+      });
+    });
+  }
+
+  // ── Strategy 3: key=value / plain lines ──────────────────────────────────
+  if (!extracted.length) {
+    const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 8);
+    const noiseRe2 = /^(page\s*\d|table of|appendix|notes?:|see also|\d+$|https?:\/\/|goal plan|category:|owner:|print date|updated:)/i;
+    rawLines.forEach(line => {
+      if (noiseRe2.test(line)) return;
+      const title = line.replace(/^[\-\*\•\d\.\)]+\s*/, '').trim();
+      if (title.length > 8 && title.length < 220) {
+        extracted.push({ title, section: guessCatFromText(title), dueDate: '', status: 'in-progress' });
+      }
+    });
+  }
+
+  // De-dup by title prefix
+  const seen = new Set();
+  parsedGoalLines = extracted.filter(g => {
+    const k = g.title.toLowerCase().slice(0, 40);
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+
+  if (!parsedGoalLines.length) {
+    toast('⚠️ No goals detected. Try entering manually.');
+    return;
+  }
+  renderParsedPreview(filename);
+}
+
+function guessCatFromText(text) {
+  const t = (text || '').toLowerCase();
+  if (/train|learn|cka|certif|course|udemy|skill|upskill/.test(t))    return 'Skills';
+  if (/project|deliver|client|customer|outcome|business|escalat|postmortem/.test(t)) return 'Business Outcomes';
+  if (/behavior|behaviour|process|conduct|teamwork|communication|adherence|office|onsite/.test(t)) return 'Behaviors';
+  return 'Business Outcomes';
+}
+
+// ── Render parsed goals as grouped cards ─────────────────────────────────────
+function renderParsedPreview(filename) {
+  const rows = document.getElementById('parsed-goals-rows');
+
+  // Group by section
+  const sections = {};
+  parsedGoalLines.forEach((g, i) => {
+    if (!sections[g.section]) sections[g.section] = [];
+    sections[g.section].push({ ...g, _idx: i });
+  });
+
+  const statusLabel = { 'in-progress': 'In Progress', 'completed': 'Completed', 'planned': 'Planned' };
+  const statusCls   = { 'in-progress': 'gs-inprogress', 'completed': 'gs-completed', 'planned': 'gs-planned' };
+
+  rows.innerHTML = Object.entries(sections).map(([section, goals]) => `
+    <div style="margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--accent);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);">
+        ${esc(section)}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+        ${goals.map(g => `
+        <label for="pg-row-${g._idx}" style="cursor:pointer;display:block;">
+          <div class="parsed-goal-card ${g._checked === false ? '' : 'selected'}" id="pcard-${g._idx}"
+               style="background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;transition:border-color 0.15s;position:relative;">
+            <input type="checkbox" id="pg-row-${g._idx}" checked
+              style="position:absolute;top:10px;right:10px;width:15px;height:15px;accent-color:var(--accent);"
+              onchange="document.getElementById('pcard-${g._idx}').style.borderColor=this.checked?'var(--accent)':'var(--border)'">
+            <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;padding-right:20px;line-height:1.4;">${esc(g.title)}</div>
+            ${g.description ? `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.4;">${esc(g.description)}</div>` : ''}
+            ${g.dueDate ? `<div style="font-size:11px;color:var(--accent);margin-bottom:6px;">Due: ${esc(g.dueDate)}</div>` : ''}
+            <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;" class="${statusCls[g.status]||'gs-inprogress'}">${statusLabel[g.status]||'In Progress'}</span>
+          </div>
+        </label>`).join('')}
+      </div>
+    </div>`).join('');
+
+  // Highlight selected cards on load
+  rows.querySelectorAll('.parsed-goal-card').forEach(card => {
+    card.style.borderColor = 'var(--accent)';
+  });
+
+  document.getElementById('parsed-file-label').textContent =
+    `✅ ${parsedGoalLines.length} goal${parsedGoalLines.length > 1 ? 's' : ''} detected from ${filename}`;
+  document.getElementById('goals-parsed-preview').style.display = 'block';
+}
+
+function importParsedGoals() {
+  const checkboxes = document.querySelectorAll('#parsed-goals-rows input[type=checkbox]');
+  let added = 0;
+  checkboxes.forEach(cb => {
+    if (!cb.checked) return;
+    // id format: pg-row-N
+    const idx = parseInt(cb.id.replace('pg-row-', ''));
+    const g = parsedGoalLines[idx];
+    if (!g) return;
+    // Map section name to known category or keep as-is
+    const catMap = {
+      'business outcomes': 'Business Outcomes',
+      'skills':            'Skills',
+      'behaviors':         'Behaviors',
+      'behaviours':        'Behaviors',
+      'training':          'Skills',
+      'learning':          'Skills',
+      'project':           'Business Outcomes',
+      'escalation':        'Business Outcomes',
+      'process':           'Behaviors',
+      'operational':       'Behaviors',
+      'workplace':         'Behaviors',
+    };
+    const catKey = (g.section || '').toLowerCase();
+    const category = Object.entries(catMap).find(([k]) => catKey.includes(k))?.[1] || g.section || 'Business Outcomes';
+    profile.checkpointGoals.push({
+      id: 'goal-' + uid(),
+      title:       g.title,
+      description: g.description || '',
+      category,
+      status:      g.status || 'in-progress',
+      h1Review:    '',
+      managerH1:   ''
+    });
+    added++;
+  });
+  clearParsedGoals();
+  updateKPIs();
+  populateGoalDropdown();
+  setGoalsMode('manual');
+  renderGoals();
+  toast(`✅ ${added} goal${added !== 1 ? 's' : ''} imported. Review and edit below.`);
+}
+
+function clearParsedGoals() {
+  parsedGoalLines = [];
+  document.getElementById('goals-parsed-preview').style.display = 'none';
+  document.getElementById('parsed-goals-rows').innerHTML = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD GENERATORS
+// ═══════════════════════════════════════════════════════════
+
+
+function buildDonutForCategories(catCounts) {
+  const cats = Object.entries(catCounts).filter(([,v])=>v>0);
+  if (!cats.length) return '<text x="90" y="95" text-anchor="middle" font-size="11" fill="#94a3b8">No goals</text>';
+  const total = cats.reduce((a,[,v])=>a+v,0);
+  const fills = Object.assign({'Other':'#94a3b8'}, CAT_COLORS);
+  let paths = ''; let angle = -Math.PI/2;
+  const cx=90,cy=90,R=70,ri=42;
+  cats.forEach(([cat,count]) => {
+    const sweep = (count/total)*2*Math.PI;
+    const a2 = angle + sweep;
+    const x1o=cx+R*Math.cos(angle),y1o=cy+R*Math.sin(angle);
+    const x2o=cx+R*Math.cos(a2),y2o=cy+R*Math.sin(a2);
+    const x1i=cx+ri*Math.cos(angle),y1i=cy+ri*Math.sin(angle);
+    const x2i=cx+ri*Math.cos(a2),y2i=cy+ri*Math.sin(a2);
+    const large=sweep>Math.PI?1:0;
+    const slug=cat.toLowerCase().replace(/\s+/g,'-');
+    const c=fills[cat]||'#94a3b8';
+    paths+=`<a href="#goal-cat-${slug}" title="${cat}"><path d="M${x1o.toFixed(2)},${y1o.toFixed(2)} A${R},${R} 0 ${large},1 ${x2o.toFixed(2)},${y2o.toFixed(2)} L${x2i.toFixed(2)},${y2i.toFixed(2)} A${ri},${ri} 0 ${large},0 ${x1i.toFixed(2)},${y1i.toFixed(2)} Z" fill="${c}" stroke="#fff" stroke-width="2" style="cursor:pointer;transition:opacity 0.15s;" onmouseover="this.style.opacity='.75'" onmouseout="this.style.opacity='1'"/></a>`;
+    angle=a2;
+  });
+  paths+=`<text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">${total}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="9" fill="#94a3b8" font-weight="600" letter-spacing=".04em">GOALS</text>`;
+  return paths;
+}
+
+function buildHoursChart(logEntries) {
+  if (!logEntries.length) return '';
+  const byMonth = {};
+  logEntries.forEach(l => {
+    if (!l.date) return;
+    const key = l.date.slice(0,7);
+    byMonth[key] = (byMonth[key]||0) + (l.timeSpentHours||0);
+  });
+  const months = Object.keys(byMonth).sort();
+  if (!months.length) return '';
+  const maxH = Math.max(...Object.values(byMonth), 1);
+  const W=520, H=160, padL=40, padB=36, padT=14;
+  const chartW=W-padL, chartH=H-padB-padT;
+  const barW = Math.min(60, Math.floor((chartW/months.length)*0.7));
+  const step = chartW / months.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;">`;
+  // grid lines — x=32 matches reference, dominant-baseline for vertical centering
+  [0, Math.ceil(maxH/2), Math.ceil(maxH)].forEach(v => {
+    const y = padT + chartH - (v/maxH)*chartH;
+    svg+=`<text x="${padL-8}" y="${y.toFixed(1)}" text-anchor="end" font-size="9.5" fill="#cbd5e1" dominant-baseline="middle">${v}h</text><line x1="${padL}" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+  });
+  months.forEach((m,i) => {
+    const h = byMonth[m];
+    const bh = (h/maxH)*chartH;
+    const x = padL + i*step + step/2 - barW/2;
+    const y = padT + chartH - bh;
+    const label = m.replace(/^(\d{4})-(\d{2})$/, (_, yr, mo) => {
+      const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return names[parseInt(mo)-1] + ' ' + yr.slice(2);
+    });
+    svg+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" fill="#6366f1" rx="4" opacity="0.9"/>`;
+    svg+=`<text x="${(x+barW/2).toFixed(1)}" y="${H-padB+14}" text-anchor="middle" font-size="9.5" fill="#94a3b8">${label}</text>`;
+    if (h > 0) svg+=`<text x="${(x+barW/2).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="9" fill="#6366f1" font-weight="700">${h}h</text>`;
+  });
+  svg += '</svg>';
+  return svg;
+}
+
+function statusBadge(s) {
+  const m = {'in-progress':'background:#dbeafe;color:#1d4ed8','completed':'background:#dcfce7;color:#15803d','planned':'background:#f1f5f9;color:#475569'};
+  const l = {'in-progress':'In Progress','completed':'Completed','planned':'Planned'};
+  return `<span style="${m[s]||m['planned']};padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.03em;flex-shrink:0;">${l[s]||'In Progress'}</span>`;
+}
+
+function goalCardHTML(g, linkedLogs) {
+  const c = CAT_COLORS[g.category] || '#94a3b8';
+  const isCompleted = g.status === 'completed';
+  const loggedHours = linkedLogs.reduce((a, l) => a + (l.timeSpentHours || 0), 0);
+  const targetHours = g.targetHours || 10;
+  // Bar fill: 100% only when explicitly completed; else shows effort, never a % number
+  const barPct = isCompleted ? 100
+               : loggedHours > 0 ? Math.min(95, Math.round((loggedHours / targetHours) * 100))
+               : linkedLogs.length > 0 ? Math.min(95, linkedLogs.length * 10)
+               : 0;
+  const reviewHTML = (g.h1Review || g.managerH1) ? `
+  <div style="margin-top:14px;border-radius:8px;overflow:hidden;border:1px solid ${c}20;">
+    <div style="background:${c}10;padding:8px 12px;border-bottom:1px solid ${c}20;">
+      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;color:${c};text-transform:uppercase;">H1 Mid-Year Review</div>
+    </div>
+    ${g.h1Review ? `<div style="padding:10px 14px;background:#fafbff;border-bottom:1px solid #f1f5f9;">
+      <div style="font-size:9px;font-weight:700;color:#6366f1;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Your Review</div>
+      <div style="font-size:12px;color:#374151;line-height:1.6;">${g.h1Review}</div>
+    </div>` : ''}
+    ${g.managerH1 ? `<div style="padding:10px 14px;background:#f8fafc;">
+      <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Manager Review</div>
+      <div style="font-size:12px;color:#374151;line-height:1.6;">${g.managerH1}</div>
+    </div>` : ''}
+  </div>` : '';
+  const logsHTML = linkedLogs.length ? linkedLogs.map(l => `
+  <div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f8fafc;align-items:flex-start;">
+    <div style="width:26px;height:26px;border-radius:7px;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">📝</div>
+    <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:#0f172a;">${l.entry}</div><div style="font-size:11px;color:#64748b;">${l.timeSpentHours?l.timeSpentHours+'h · ':''}${l.date}</div></div>
+  </div>`).join('') : '';
+  return `<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:10px;border-left:4px solid ${c};">
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span style="font-weight:800;font-size:13px;color:#0f172a;">${g.title}</span>
+          ${statusBadge(g.status)}
+        </div>
+        ${g.description ? `<div style="font-size:11px;color:#94a3b8;margin-bottom:8px;line-height:1.5;">${g.description}</div>` : ''}
+        <div style="background:#f1f5f9;border-radius:6px;height:6px;overflow:hidden;">
+          <div style="background:${c};height:6px;width:${barPct}%;border-radius:6px;transition:width 0.4s;"></div>
+        </div>
+      </div>
+    </div>
+    ${reviewHTML}
+    ${logsHTML ? `<div style="margin-top:10px;border-top:1px solid #f1f5f9;padding-top:8px;">${logsHTML}</div>` : ''}
+  </div>`;
+}
+
+function generateFullDashboard() {
+  syncProfile();
+  if (!profile.employee.name) { toast('⚠️ Please fill in your employee name first.'); goTo('profile'); return; }
+  const e = profile.employee;
+  const cpGoals     = profile.checkpointGoals || [];
+  const pgGoals     = profile.personalGoals   || [];
+  const workLog     = profile.workLog         || [];
+  const bucketItems = profile.bucket          || [];
+  const initials = e.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || 'W';
+  const totalHrs = workLog.reduce((a,l)=>a+(l.timeSpentHours||0),0);
+  const completedGoals = cpGoals.filter(g=>g.status==='completed').length;
+  const inProgGoals    = cpGoals.filter(g=>g.status==='in-progress').length;
+  const plannedGoals   = cpGoals.filter(g=>g.status==='planned').length;
+  const now = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+
+  // Category breakdown
+  const catCounts = {};
+  cpGoals.forEach(g => { catCounts[g.category] = (catCounts[g.category]||0) + 1; });
+  const donutPaths = buildDonutForCategories(catCounts);
+  const hoursChart = buildHoursChart(workLog);
+  const totalHrsStr = totalHrs % 1 === 0 ? totalHrs : totalHrs.toFixed(1);
+
+  // Activity (most recent 10)
+  const recentLogs = [...workLog].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+
+  // Goals by category HTML
+  const byCat = {};
+  cpGoals.forEach(g => {
+    if (!byCat[g.category]) byCat[g.category] = [];
+    byCat[g.category].push(g);
+  });
+  const catOrder = [...new Set(cpGoals.map(g=>g.category))];
+  const goalsByCatHTML = catOrder.map(cat => {
+    const c = CAT_COLORS[cat]||'#94a3b8';
+    const goals = byCat[cat]||[];
+    const slug = cat.toLowerCase().replace(/\s+/g,'-');
+    return `<div id="goal-cat-${slug}" style="margin-bottom:28px;scroll-margin-top:70px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:12px;height:12px;border-radius:3px;background:${c};flex-shrink:0;"></div>
+        <span style="font-size:12px;font-weight:800;color:${c};text-transform:uppercase;letter-spacing:0.06em;">${cat}</span>
+        <span style="font-size:11px;color:${c};background:${c}15;padding:2px 8px;border-radius:20px;font-weight:700;">${goals.length}</span>
+      </div>
+      ${goals.map(g => {
+        const linked = workLog.filter(l => l.goalId === g.id);
+        return goalCardHTML(g, linked);
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  // Personal goals HTML
+  const pgHTML = pgGoals.length ? pgGoals.map(g => `
+  <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:10px;border-left:4px solid #8b5cf6;">
+    <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+          <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#8b5cf6;">Personal</span>
+          <span style="background:#ede9fe;color:#6d28d9;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;">In Progress</span>
+        </div>
+        <div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:4px;">${g.title}</div>
+        ${g.notes ? `<div style="font-size:11.5px;color:#64748b;line-height:1.55;margin-bottom:8px;">${g.notes}</div>` : ''}
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#94a3b8;">
+          ${g.targetDate ? `<span>🗓 Target: <strong style="color:#475569;">${g.targetDate}</strong></span>` : ''}
+          ${g.category ? `<span>🏷 ${g.category}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    ${workLog.filter(l=>l.personalGoalId===g.id).length ? `
+    <div style="margin-top:10px;border-top:1px solid #f1f5f9;padding-top:8px;">
+      ${workLog.filter(l=>l.personalGoalId===g.id).map(l=>`<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #f8fafc;align-items:flex-start;"><div style="width:26px;height:26px;border-radius:7px;background:#ede9fe;color:#6d28d9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">📝</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;color:#0f172a;">${l.entry}</div><div style="font-size:11px;color:#64748b;">${l.timeSpentHours?l.timeSpentHours+'h · ':''}${l.date}</div></div></div>`).join('')}
+    </div>` : ''}
+  </div>`) : '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:12px;font-style:italic;">No personal goals added.</div>';
+
+  // Activity HTML
+  const activityHTML = recentLogs.length ? recentLogs.map(l => {
+    const g = [...cpGoals,...pgGoals].find(x=>x.id===(l.goalId||l.personalGoalId));
+    return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f8fafc;">
+      <div style="width:28px;height:28px;border-radius:8px;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">📝</div>
+      <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:#0f172a;line-height:1.4;">${l.entry}</div>
+      <div style="font-size:11px;color:#64748b;margin-top:1px;">${l.timeSpentHours?l.timeSpentHours+'h':''}</div></div>
+      <div style="font-size:10px;color:#94a3b8;flex-shrink:0;padding-top:2px;">${l.date}</div>
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:12px;font-style:italic;">No activity logged yet.</div>';
+
+  // Goals category legend
+  const catLegendHTML = Object.entries(catCounts).map(([cat,count]) => {
+    const c = CAT_COLORS[cat]||'#94a3b8';
+    const slug = cat.toLowerCase().replace(/\s+/g,'-');
+    return `<a href="#goal-cat-${slug}" style="text-decoration:none;display:flex;align-items:center;gap:8px;padding:5px 0;border-radius:6px;cursor:pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+      <div style="width:10px;height:10px;border-radius:2px;background:${c};flex-shrink:0;"></div>
+      <span style="font-size:11px;color:#475569;flex:1;">${cat}</span>
+      <span style="font-size:11px;font-weight:700;color:#0f172a;">${count}</span>
+    </a>`;
+  }).join('');
+
+  // ── Category insights: hours per cat + goal health ────────────────────────
+  // Hours per category (sum hours from logs linked to goals in that cat)
+  const catHours = {};
+  cpGoals.forEach(g => {
+    const linked = workLog.filter(l => l.goalId === g.id);
+    const hrs = linked.reduce((a, l) => a + (l.timeSpentHours || 0), 0);
+    catHours[g.category] = (catHours[g.category] || 0) + hrs;
+  });
+
+  // Per-goal activity counts for health summary
+  const goalActivity = {};  // goalId -> log count
+  workLog.forEach(l => { if (l.goalId) goalActivity[l.goalId] = (goalActivity[l.goalId]||0)+1; });
+
+  // Max hours for bar scaling
+  const maxCatHrs = Math.max(...Object.values(catHours), 1);
+
+  const catInsightsHTML = Object.entries(CAT_COLORS).filter(([cat]) => catCounts[cat] > 0).map(([cat, c]) => {
+    const totalInCat    = catCounts[cat] || 0;
+    const completedList = cpGoals.filter(g => g.category===cat && g.status==='completed');
+    const activeList    = cpGoals.filter(g => g.category===cat && g.status==='in-progress' && goalActivity[g.id]);
+    const needsList     = cpGoals.filter(g => g.category===cat && g.status!=='completed' && !goalActivity[g.id]);
+    const hrs           = catHours[cat] || 0;
+    const barW          = Math.round((hrs / maxCatHrs) * 100);
+    const hrsStr        = hrs % 1 === 0 ? hrs : hrs.toFixed(1);
+    const pillDetails = (goals, bg, fg, icon, label) => goals.length === 0 ? '' :
+      `<details style="display:inline-block;margin-right:6px;margin-bottom:4px;">
+        <summary style="background:${bg};color:${fg};padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;">
+          ${icon} ${goals.length} ${label}
+        </summary>
+        <div style="margin-top:4px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:6px 10px;min-width:180px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+          ${goals.map(g => `<div style="font-size:11px;color:#374151;padding:3px 0;border-bottom:1px solid #f8fafc;line-height:1.4;">${g.title}</div>`).join('')}
+        </div>
+      </details>`;
+    return `
+    <div style="margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <div style="width:10px;height:10px;border-radius:2px;background:${c};flex-shrink:0;"></div>
+        <span style="font-size:12px;font-weight:700;color:#0f172a;flex:1;">${cat}</span>
+        <span style="font-size:11px;color:#94a3b8;">${totalInCat} goal${totalInCat!==1?'s':''}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+        <div style="flex:1;background:#f1f5f9;border-radius:4px;height:8px;overflow:hidden;">
+          <div style="background:${c};height:8px;width:${barW}%;border-radius:4px;"></div>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:${c};min-width:36px;text-align:right;">${hrsStr}h</span>
+      </div>
+      <div style="display:flex;gap:0;flex-wrap:wrap;align-items:flex-start;">
+        ${pillDetails(completedList,'#dcfce7','#166534','✓','done')}
+        ${pillDetails(activeList,  '#dbeafe','#1e40af','⚡','active')}
+        ${pillDetails(needsList,   '#fef3c7','#92400e','⚠','need work')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Goals needing attention (in-progress, zero logs)
+  const needsAttentionGoals = cpGoals.filter(g => g.status !== 'completed' && !goalActivity[g.id]);
+  const attentionHTML = needsAttentionGoals.length
+    ? needsAttentionGoals.map(g => {
+        const c = CAT_COLORS[g.category]||'#94a3b8';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f8fafc;">
+          <div style="width:6px;height:6px;border-radius:50%;background:${c};flex-shrink:0;"></div>
+          <span style="font-size:12px;color:#374151;flex:1;">${g.title}</span>
+          <span style="font-size:10px;color:#94a3b8;">${g.category}</span>
+        </div>`;
+      }).join('')
+    : '<div style="font-size:12px;color:#10b981;padding:8px 0;">All active goals have logged work 🎉</div>';
+
+  const navLinks = catOrder.map(cat=>{
+    const slug = cat.toLowerCase().replace(/\s+/g,'-');
+    return `<a href="#goal-cat-${slug}" style="font-size:13px;font-weight:700;color:#cbd5e1;text-decoration:none;padding:10px 12px;border-radius:8px;display:block;transition:all 0.15s;">${cat}</a>`;
+  }).join('');
+
+  // ── Work Board data (pre-computed before template) ──────────────
+  const wbSorted = [...workLog].sort((a,b)=>b.date.localeCompare(a.date));
+  const allGoalsForBoard = [...cpGoals,...pgGoals];
+  const wbRowsJson = JSON.stringify(wbSorted.map(l=>{
+    const g = allGoalsForBoard.find(x=>x.id===(l.goalId||l.personalGoalId));
+    return {
+      date:      l.date,
+      entry:     l.entry,
+      goalTitle: g ? g.title : '',
+      goalColor: g ? (CAT_COLORS[g.category]||'#94a3b8') : '#94a3b8',
+      hours:     l.timeSpentHours||null
+    };
+  })).replace(/</g,'\u003c').replace(/\\/g,'\\\\').replace(/`/g,'\\`');
+
+  const wbRowHTMLfn = (d) =>
+    '<div style="display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f8fafc;">'
+    + '<div style="flex-shrink:0;width:8px;height:8px;border-radius:50%;background:' + d.goalColor + ';margin-top:5px;"></div>'
+    + '<div style="flex:1;min-width:0;">'
+    + '<div style="font-size:13px;font-weight:600;color:#0f172a;line-height:1.4;">' + d.entry + '</div>'
+    + (d.goalTitle ? '<div style="font-size:11px;color:' + d.goalColor + ';margin-top:2px;">' + d.goalTitle + '</div>' : '')
+    + '</div>'
+    + '<div style="flex-shrink:0;text-align:right;">'
+    + (d.hours ? '<div style="font-size:11px;font-weight:700;color:#6366f1;">' + d.hours + 'h</div>' : '')
+    + '<div style="font-size:10px;color:#94a3b8;">' + d.date + '</div>'
+    + '</div></div>';
+
+  const wbRowData = wbSorted.map(l => {
+    const g = allGoalsForBoard.find(x=>x.id===(l.goalId||l.personalGoalId));
+    return { date:l.date, entry:l.entry, goalTitle:g?g.title:'', goalColor:g?(CAT_COLORS[g.category]||'#94a3b8'):'#94a3b8', hours:l.timeSpentHours||null };
+  });
+  const wbTop5HTML = wbRowData.slice(0,5).map(wbRowHTMLfn).join('');
+  const wbRestHTML = wbRowData.slice(5).map(wbRowHTMLfn).join('');
+
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${e.name} · Work Progress ${e.year}</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:14px;}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;line-height:1.6;background:#f8fafc;color:#0f172a;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* ── Top bar ── */
+.topbar{background:#0f172a;padding:0 36px;height:56px;display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:30;}
+.topbar-avatar{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;}
+.topbar-name{font-size:13px;font-weight:700;color:#f8fafc;}
+.topbar-role{font-size:11px;color:#64748b;margin-left:2px;}
+.topbar-links{display:flex;gap:4px;margin-left:auto;}
+.topbar-links a{font-size:11px;font-weight:600;color:#94a3b8;padding:5px 10px;border-radius:6px;}
+.topbar-links a:hover{background:#1e293b;color:#fff;}
+.topbar-meta{font-size:10px;color:#475569;border-left:1px solid #1e293b;padding-left:16px;margin-left:8px;}
+.pdf-btn{display:inline-flex;align-items:center;gap:6px;background:#7c5cd8;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.4;transition:background 0.15s;margin-left:8px;}
+.pdf-btn:hover{background:#6d4ac4;}
+@media print{.topbar,.pdf-btn{display:none !important;}body{background:#fff;}.page{max-width:100%;padding:8px 12px 20px;}.hero{border-radius:6px;padding:16px 20px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}.kpi-strip{gap:8px;}.card{page-break-inside:avoid;}.footer{margin-top:16px;padding-top:10px;}}
+
+/* ── Page ── */
+.page{max-width:1200px;margin:0 auto;padding:28px 28px 64px;}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(120deg,#0f172a 0%,#1e1b4b 60%,#0c1a2e 100%);border-radius:16px;padding:28px 36px;display:flex;align-items:center;gap:28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.25) 0%,transparent 70%);}
+.hero-av{width:60px;height:60px;border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;flex-shrink:0;}
+.hero-info{flex:1;}
+.hero-name{font-size:20px;font-weight:800;color:#fff;}
+.hero-sub{font-size:12px;color:#94a3b8;margin-top:2px;}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.hero-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.1);color:#cbd5e1;background:rgba(255,255,255,.05);}
+.hero-stat{text-align:center;flex-shrink:0;padding:0 20px;border-left:1px solid rgba(255,255,255,.08);}
+.hero-stat-num{font-size:32px;font-weight:900;line-height:1;background:linear-gradient(135deg,#6366f1,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-stat-label{font-size:10px;color:#64748b;font-weight:600;margin-top:3px;text-transform:uppercase;letter-spacing:.04em;}
+
+/* ── KPI strip ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+.kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 12px 12px;}
+.kpi-goals::after{background:#6366f1;}.kpi-done::after{background:#10b981;}.kpi-wip::after{background:#0ea5e9;}.kpi-log::after{background:#f59e0b;}.kpi-hrs::after{background:#8b5cf6;}
+.kpi-label{font-size:10px;color:#94a3b8;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;}
+.kpi-num{font-size:30px;font-weight:900;line-height:1;}
+.kpi-goals .kpi-num{color:#6366f1;}.kpi-done .kpi-num{color:#10b981;}.kpi-wip .kpi-num{color:#0ea5e9;}.kpi-log .kpi-num{color:#f59e0b;}.kpi-hrs .kpi-num{color:#8b5cf6;}
+
+/* ── Cards ── */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px 26px;margin-bottom:16px;}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #f1f5f9;}
+.ch h2{font-size:13px;font-weight:800;color:#0f172a;flex:1;text-transform:uppercase;letter-spacing:.04em;}
+.ch-meta{font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 9px;border-radius:20px;font-weight:700;}
+.cicon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+
+/* ── Two-col grid ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* ── Section label ── */
+.slabel{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:12px;}
+
+/* ── Category insight rows ── */
+.cat-row{margin-bottom:16px;}
+.cat-row-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.cat-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.cat-title{font-size:12px;font-weight:700;color:#0f172a;flex:1;}
+.cat-count{font-size:11px;color:#94a3b8;}
+.bar-track{background:#f1f5f9;border-radius:4px;height:7px;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:7px;border-radius:4px;}
+.pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill details{display:inline-block;}
+.pill summary{list-style:none;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;}
+.pill-done summary{background:#dcfce7;color:#166534;}
+.pill-active summary{background:#dbeafe;color:#1e40af;}
+.pill-warn summary{background:#fef3c7;color:#92400e;}
+.pill details[open] .pill-drop{display:block;}
+.pill-drop{margin-top:4px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:6px 10px;min-width:180px;box-shadow:0 4px 12px rgba(0,0,0,.08);}
+.pill-drop div{font-size:11px;color:#374151;padding:3px 0;border-bottom:1px solid #f8fafc;line-height:1.4;}
+
+/* ── Work board rows ── */
+.wb-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f8fafc;}
+.wb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.wb-entry{font-size:13px;font-weight:600;color:#0f172a;line-height:1.4;}
+.wb-goal{font-size:11px;margin-top:2px;}
+.wb-right{flex-shrink:0;text-align:right;}
+.wb-hrs{font-size:11px;font-weight:700;color:#6366f1;}
+.wb-date{font-size:10px;color:#94a3b8;}
+.wb-filter{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;padding:10px 14px;background:#f8fafc;border-radius:10px;}
+.wb-filter label{font-size:11px;color:#64748b;font-weight:600;}
+.wb-filter input{border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:12px;background:#fff;}
+.wb-filter button{font-size:11px;border:1px solid #e2e8f0;border-radius:6px;padding:4px 10px;background:#fff;cursor:pointer;color:#64748b;}
+.wb-count{font-size:11px;color:#94a3b8;margin-left:auto;}
+
+/* ── Goals grid ── */
+.goal-cat-section{margin-bottom:28px;}
+.goal-cat-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;}
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;}
+.goal-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 18px;border-top-width:3px;}
+.goal-card-title{font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px;}
+.goal-card-desc{font-size:11px;color:#94a3b8;line-height:1.5;margin-bottom:8px;}
+.goal-progress{background:#f1f5f9;border-radius:4px;height:5px;overflow:hidden;margin-bottom:10px;}
+.goal-logs{margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px;}
+.goal-log-row{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f8fafc;}
+.goal-log-entry{font-size:11px;color:#374151;flex:1;}
+.goal-log-meta{font-size:10px;color:#94a3b8;flex-shrink:0;text-align:right;}
+
+/* ── Health panels ── */
+.health-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hp{padding:14px;border-radius:10px;border:1px solid;}
+.hp-good{background:#f0fdf4;border-color:#bbf7d0;}
+.hp-warn{background:#fffbeb;border-color:#fde68a;}
+.hp-title{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;}
+.hp-good .hp-title{color:#15803d;}.hp-warn .hp-title{color:#a16207;}
+.hp ul{padding-left:15px;font-size:11px;color:#475569;line-height:1.7;}
+
+/* ── Activity ── */
+.act-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f8fafc;align-items:flex-start;}
+.act-dot{width:7px;height:7px;border-radius:50%;background:#6366f1;flex-shrink:0;margin-top:5px;}
+.act-entry{font-size:12px;font-weight:600;color:#0f172a;line-height:1.4;flex:1;}
+.act-meta{font-size:10px;color:#94a3b8;flex-shrink:0;text-align:right;}
+
+/* ── Footer ── */
+.footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;}
+
+@media(max-width:800px){
+  .topbar-links{display:none;}
+  .kpi-strip{grid-template-columns:repeat(3,1fr);}
+  .two-col,.three-col,.goals-grid{grid-template-columns:1fr;}
+  .hero{flex-wrap:wrap;}
+  .hero-stat{border-left:0;padding-left:0;}
+  .page{padding:16px 14px 48px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<nav class="topbar">
+  <div class="topbar-avatar">${initials}</div>
+  <div>
+    <div class="topbar-name">${e.name}</div>
+    <div class="topbar-role">${[e.role,e.team].filter(Boolean).join(' · ')}</div>
+  </div>
+  <div class="topbar-links">
+    <a href="#overview">Overview</a>
+    <a href="#insights">Insights</a>
+    <a href="#health">Health</a>
+    <a href="#board">Work Board</a>
+    <a href="#goals">Goals</a>
+    ${bucketItems.length ? '<a href="#bucket">Bucket</a>' : ''}
+  </div>
+  <div class="topbar-meta">Generated ${now}</div>
+  <button class="pdf-btn" onclick="window.print()">⬇ Save as PDF</button>
+</nav>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero" id="overview">
+    <div class="hero-av">${initials}</div>
+    <div class="hero-info">
+      <div class="hero-name">${e.name}</div>
+      <div class="hero-sub">${[e.role,e.team,e.manager?'Manager: '+e.manager:''].filter(Boolean).join(' · ')}</div>
+      <div class="hero-tags">
+        <span class="hero-tag">📅 ${e.year}</span>
+        ${e.location?`<span class="hero-tag">📍 ${e.location}</span>`:''}
+        <span class="hero-tag">📝 ${workLog.length} log entries</span>
+        <span class="hero-tag">⏱ ${totalHrsStr}h logged</span>
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">${completedGoals}</div>
+      <div class="hero-stat-label">Completed</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">${inProgGoals}</div>
+      <div class="hero-stat-label">In Progress</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">${cpGoals.length}</div>
+      <div class="hero-stat-label">Total Goals</div>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="kpi-strip">
+    <div class="kpi kpi-goals"><div class="kpi-label">Checkpoint Goals</div><div class="kpi-num">${cpGoals.length}</div></div>
+    <div class="kpi kpi-done"><div class="kpi-label">Completed</div><div class="kpi-num">${completedGoals}</div></div>
+    <div class="kpi kpi-wip"><div class="kpi-label">In Progress</div><div class="kpi-num">${inProgGoals}</div></div>
+    <div class="kpi kpi-log"><div class="kpi-label">Work Entries</div><div class="kpi-num">${workLog.length}</div></div>
+    <div class="kpi kpi-hrs"><div class="kpi-label">Hours Logged</div><div class="kpi-num">${totalHrsStr}</div></div>
+  </div>
+
+  <!-- Work Insights -->
+  <div class="card" id="insights">
+    <div class="ch">
+      <div class="cicon" style="background:#eef2ff;">📊</div>
+      <h2>Work Insights</h2>
+      <span class="ch-meta">${cpGoals.length} goals · ${totalHrsStr}h</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="slabel">Hours logged by category</div>
+        ${catInsightsHTML || '<div style="font-size:12px;color:#94a3b8;font-style:italic;padding:12px 0;">No hours logged yet.</div>'}
+      </div>
+      <div>
+        <div class="slabel">Goal distribution</div>
+        <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;">
+          <svg viewBox="0 0 180 180" width="110" height="110" style="flex-shrink:0;">${donutPaths}</svg>
+          <div style="flex:1;">${catLegendHTML}</div>
+        </div>
+        <div class="slabel">Needs attention</div>
+        ${attentionHTML}
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-col: Hours chart + Health -->
+  <div class="two-col" id="health" style="margin-bottom:16px;">
+    <div class="card" style="margin-bottom:0;">
+      <div class="ch">
+        <div class="cicon" style="background:#eef2ff;">📈</div>
+        <h2>Hours by Month</h2>
+        <span class="ch-meta">${totalHrsStr}h total</span>
+      </div>
+      ${hoursChart || '<div style="text-align:center;padding:32px;color:#94a3b8;font-size:12px;font-style:italic;">No hours logged yet.</div>'}
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="ch">
+        <div class="cicon" style="background:#f0fdf4;">◒</div>
+        <h2>Overall Health</h2>
+        <span class="ch-meta">Quick view</span>
+      </div>
+      <div class="health-grid">
+        <div class="hp hp-good">
+          <div class="hp-title">Going well</div>
+          <ul>
+            ${completedGoals > 0 ? `<li>${completedGoals} goal${completedGoals>1?'s':''} completed</li>` : ''}
+            ${workLog.length > 0 ? `<li>${workLog.length} work entr${workLog.length>1?'ies':'y'} logged (${totalHrsStr}h)</li>` : ''}
+            ${workLog.length === 0 && completedGoals === 0 ? '<li>Ready to start tracking</li>' : ''}
+          </ul>
+        </div>
+        <div class="hp hp-warn">
+          <div class="hp-title">Needs attention</div>
+          <ul>
+            ${inProgGoals > 0 ? `<li>${inProgGoals} goal${inProgGoals>1?'s':''} in progress</li>` : ''}
+            ${cpGoals.filter(g=>workLog.filter(l=>l.goalId===g.id).length===0).length > 0 ? `<li>${cpGoals.filter(g=>workLog.filter(l=>l.goalId===g.id).length===0).length} goal${cpGoals.filter(g=>workLog.filter(l=>l.goalId===g.id).length===0).length>1?'s':''}  with no work logged</li>` : '<li>All goals have linked work 🎉</li>'}
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="slabel">Recent activity</div>
+        ${recentLogs.slice(0,5).map(l=>{
+          const g2=[...cpGoals,...pgGoals].find(x=>x.id===(l.goalId||l.personalGoalId));
+          return `<div class="act-row">
+            <div class="act-dot" style="background:${g2?(CAT_COLORS[g2.category]||'#6366f1'):'#6366f1'};"></div>
+            <div class="act-entry">${l.entry}</div>
+            <div class="act-meta">${l.timeSpentHours?l.timeSpentHours+'h · ':''}${l.date}</div>
+          </div>`;
+        }).join('')}
+        ${recentLogs.length===0?'<div style="font-size:12px;color:#94a3b8;font-style:italic;padding:8px 0;">No activity yet.</div>':''}
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Board -->
+  <div class="card" id="board">
+    <div class="ch">
+      <div class="cicon" style="background:#f0f9ff;">📋</div>
+      <h2>Work Board</h2>
+      <span class="ch-meta">${workLog.length} entr${workLog.length===1?'y':'ies'}</span>
+    </div>
+    ${workLog.length ? `
+      <div class="wb-filter">
+        <label>From</label>
+        <input type="date" id="wb-from" oninput="filterWorkBoard()">
+        <label>To</label>
+        <input type="date" id="wb-to" oninput="filterWorkBoard()">
+        <button onclick="document.getElementById('wb-from').value='';document.getElementById('wb-to').value='';filterWorkBoard()">Clear</button>
+        <span class="wb-count" id="wb-count">${workLog.length} entr${workLog.length===1?'y':'ies'}</span>
+      </div>
+      <div id="wb-rows">
+        ${wbTop5HTML}
+        ${wbSorted.length > 5 ? `<details style="margin-top:4px;"><summary style="font-size:12px;color:#6366f1;font-weight:700;cursor:pointer;padding:8px 0;list-style:none;">▼ Show all ${wbSorted.length} entries</summary>${wbRestHTML}</details>` : ''}
+      </div>
+      <script>
+        (function(){
+          var rows = JSON.parse(decodeURIComponent("${encodeURIComponent(wbRowsJson)}"));
+          window.filterWorkBoard = function() {
+            var from = document.getElementById('wb-from').value;
+            var to   = document.getElementById('wb-to').value;
+            var filtered = rows.filter(function(r){
+              if (from && r.date < from) return false;
+              if (to   && r.date > to)   return false;
+              return true;
+            });
+            document.getElementById('wb-count').textContent = filtered.length + ' entr' + (filtered.length===1?'y':'ies');
+            document.getElementById('wb-rows').innerHTML = filtered.map(function(r){
+              return '<div class="wb-row">'
+                +'<div class="wb-dot" style="background:'+r.goalColor+';"></div>'
+                +'<div style="flex:1;min-width:0;"><div class="wb-entry">'+r.entry+'</div>'
+                +(r.goalTitle?'<div class="wb-goal" style="color:'+r.goalColor+';">'+r.goalTitle+'</div>':'')
+                +'</div><div class="wb-right">'
+                +(r.hours?'<div class="wb-hrs">'+r.hours+'h</div>':'')
+                +'<div class="wb-date">'+r.date+'</div></div></div>';
+            }).join('');
+          };
+        })();
+      <\/script>` : '<div style="text-align:center;padding:40px;color:#94a3b8;font-style:italic;font-size:13px;">No work logged yet.</div>'}
+  </div>
+
+  <!-- Checkpoint Goals -->
+  <div class="card" id="goals">
+    <div class="ch">
+      <div class="cicon" style="background:#eef2ff;">🎯</div>
+      <h2>Checkpoint Goals</h2>
+      <span class="ch-meta">${cpGoals.length} goals</span>
+    </div>
+    ${cpGoals.length ? goalsByCatHTML : '<div style="text-align:center;padding:40px;color:#94a3b8;font-style:italic;font-size:13px;">No checkpoint goals added yet.</div>'}
+  </div>
+
+  ${pgGoals.length ? `
+  <div class="card" style="margin-top:0;">
+    <div class="ch">
+      <div class="cicon" style="background:#f5f3ff;">🌱</div>
+      <h2>Personal Goals</h2>
+      <span class="ch-meta">${pgGoals.length} goal${pgGoals.length>1?'s':''}</span>
+    </div>
+    ${pgHTML}
+  </div>` : ''}
+
+  ${bucketItems.length ? `
+  <div class="card" id="bucket" style="margin-top:0;">
+    <div class="ch">
+      <div class="cicon" style="background:#fffbeb;">🪣</div>
+      <h2>Bucket List</h2>
+      <span class="ch-meta">${bucketItems.length} item${bucketItems.length>1?'s':''}</span>
+    </div>
+    ${bucketItems.map(b => {
+      const linkedGoal = cpGoals.find(g => g.id === b.goalId);
+      const prioBg = { high:'#fee2e2', medium:'#fef3c7', low:'#d1fae5' }[b.priority] || '#fef3c7';
+      const prioFg = { high:'#991b1b', medium:'#92400e', low:'#065f46' }[b.priority] || '#92400e';
+      const prioLabel = { high:'High', medium:'Medium', low:'Low' }[b.priority] || 'Medium';
+      return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:8px;border-left:4px solid #f59e0b;">'
+        + '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">'
+        + '<div style="flex:1;">'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">'
+        + '<span style="font-size:13px;font-weight:700;color:#0f172a;">' + b.title + '</span>'
+        + '<span style="background:' + prioBg + ';color:' + prioFg + ';padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;">' + prioLabel + '</span>'
+        + '</div>'
+        + (b.description ? '<div style="font-size:11px;color:#94a3b8;line-height:1.5;">' + b.description + '</div>' : '')
+        + '</div>'
+        + '<div style="display:flex;gap:14px;font-size:11px;color:#94a3b8;flex-wrap:wrap;">'
+        + (linkedGoal ? '<span>🎯 <strong style="color:#475569;">' + linkedGoal.title + '</strong></span>' : '')
+        + (b.targetDate ? '<span>🗓 <strong style="color:#475569;">' + b.targetDate + '</strong></span>' : '')
+        + '</div>'
+        + '</div></div>';
+    }).join('')}
+  </div>` : ''}
+
+  <div class="footer">
+    <button class="pdf-btn" onclick="window.print()" style="margin-bottom:12px;">⬇ Save as PDF</button><br>
+    Made with IBM Bob &nbsp;·&nbsp; ${e.name} &nbsp;·&nbsp; ${e.year} &nbsp;·&nbsp; Generated ${now}<br>
+    <span style="font-size:10px;color:#94a3b8;">To save as PDF: click the button above → choose <em>Save as PDF</em> in your browser print dialog</span>
+  </div>
+</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  if (win) { win.document.write(html); win.document.close(); }
+  else toast('⚠️ Pop-up blocked. Please allow pop-ups and try again.');
+}
+
+// ── Goals Dashboard ──────────────────────────────────────────────────────────
+function generateGoalsDashboard() {
+  syncProfile();
+  if (!profile.employee.name) { toast('⚠️ Please fill in your employee name first.'); goTo('profile'); return; }
+  const e       = profile.employee;
+  const cpGoals = profile.checkpointGoals || [];
+  const pgGoals = profile.personalGoals   || [];
+  const wLog    = profile.workLog         || [];
+  const bucket  = profile.bucket          || [];
+
+  const totalHrs      = wLog.reduce((a,l)=>a+(l.timeSpentHours||0),0);
+  const totalHrsStr   = totalHrs % 1 === 0 ? String(totalHrs) : totalHrs.toFixed(1);
+  const completedGoals = cpGoals.filter(g=>g.status==='completed').length;
+  const inProgressGoals = cpGoals.filter(g=>g.status!=='completed').length;
+  const goalsTouched  = new Set(wLog.map(l=>l.goalId||l.personalGoalId).filter(Boolean)).size;
+  const now = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const initials = (e.name||'U').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+  // ── Category colours (same as manager dashboard) ──
+  const CAT_COL = { 'Business Outcomes':'#10b981','Skills':'#6366f1','Behaviors':'#f59e0b','Other':'#94a3b8' };
+
+  function esc2(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function statusBadge(status) {
+    const map = {
+      'completed':   { bg:'#d1fae5', color:'#065f46', label:'Completed' },
+      'in-progress': { bg:'#dbeafe', color:'#1e40af', label:'In Progress' },
+      'planned':     { bg:'#f3f4f6', color:'#374151', label:'Planned' },
+      'high':        { bg:'#fee2e2', color:'#991b1b', label:'High' },
+      'medium':      { bg:'#fef3c7', color:'#92400e', label:'Medium' },
+      'low':         { bg:'#d1fae5', color:'#065f46', label:'Low' },
+    };
+    const s = map[status] || { bg:'#f3f4f6', color:'#374151', label:status||'' };
+    return `<span style="background:${s.bg};color:${s.color};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap;">${s.label}</span>`;
+  }
+
+  // ── Checkpoint goal cards ──
+  const cpCardsHTML = cpGoals.length === 0
+    ? '<p style="color:#9ca3af;font-style:italic;">No checkpoint goals recorded yet.</p>'
+    : cpGoals.map(g => {
+        const c = CAT_COL[g.category] || '#94a3b8';
+        const linked = wLog.filter(l => l.goalId === g.id);
+        const logHTML = linked.length
+          ? linked.map(l => `
+            <div style="border-left:2px solid ${c};padding-left:12px;margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                <span style="font-size:11px;font-weight:600;color:#7c5cd8;">${esc2(l.date)}</span>
+                ${l.timeSpentHours ? `<span style="font-size:11px;color:#6b7280;font-weight:600;">${l.timeSpentHours}h</span>` : ''}
+              </div>
+              <div style="font-size:13px;color:#374151;">${esc2(l.entry)}</div>
+            </div>`).join('')
+          : '<p style="font-size:12px;color:#9ca3af;margin-top:10px;font-style:italic;">No work logged for this goal yet.</p>';
+        return `
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="width:10px;height:10px;border-radius:2px;background:${c};display:inline-block;flex-shrink:0;"></span>
+                <div style="font-weight:600;font-size:14px;color:#1f2328;">${esc2(g.title)}</div>
+              </div>
+              <div style="font-size:12px;color:#6b7280;margin-left:18px;">${esc2(g.category||'General')}${g.description?' — '+esc2(g.description):''}</div>
+            </div>
+            ${statusBadge(g.status)}
+          </div>
+          ${logHTML}
+          ${(g.h1Review||g.halfYearReview) ? `<div style="margin-top:12px;padding:8px 12px;background:#f0f9ff;border-radius:6px;border-left:3px solid #3b82f6;font-size:12px;color:#1e40af;"><strong>H1 Self-Assessment:</strong> ${esc2(g.h1Review||g.halfYearReview)}</div>` : ''}
+          ${g.managerH1 ? `<div style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:6px;border-left:3px solid #10b981;font-size:12px;color:#065f46;"><strong>Manager Comments:</strong> ${esc2(g.managerH1)}</div>` : ''}
+        </div>`;
+      }).join('');
+
+  // ── Personal goal cards ──
+  const pgCardsHTML = pgGoals.length === 0
+    ? '<p style="color:#9ca3af;font-style:italic;">No personal goals recorded yet.</p>'
+    : pgGoals.map(g => {
+        const linked = wLog.filter(l => l.personalGoalId === g.id);
+        const logHTML = linked.length
+          ? linked.map(l=>`<div style="border-left:2px solid #8b5cf6;padding-left:12px;margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;"><span style="font-size:11px;font-weight:600;color:#7c5cd8;">${esc2(l.date)}</span>${l.timeSpentHours?`<span style="font-size:11px;color:#6b7280;font-weight:600;">${l.timeSpentHours}h</span>`:''}</div><div style="font-size:13px;color:#374151;">${esc2(l.entry)}</div></div>`).join('')
+          : '';
+        return `
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:#8b5cf6;display:inline-block;flex-shrink:0;"></span>
+                <div style="font-weight:600;font-size:14px;color:#1f2328;">${esc2(g.title)}</div>
+              </div>
+              <div style="font-size:12px;color:#6b7280;margin-left:18px;">${esc2(g.category||'Personal')}${g.targetDate?' — Target: '+esc2(g.targetDate):''}${g.description?' — '+esc2(g.description):''}</div>
+            </div>
+            ${statusBadge(g.status||'in-progress')}
+          </div>
+          ${g.progress ? `<div style="font-size:13px;color:#374151;margin-bottom:6px;padding-left:18px;">${esc2(g.progress)}</div>` : ''}
+          ${logHTML}
+        </div>`;
+      }).join('');
+
+  // ── Bucket cards ──
+  const bucketHTML = bucket.length === 0 ? '' : bucket.map(b => {
+    const linkedGoal = cpGoals.find(g=>g.id===b.goalId);
+    return `
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:12px;border-left:3px solid #f59e0b;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1f2328;margin-bottom:4px;">${esc2(b.title)}</div>
+          ${b.description?`<div style="font-size:12px;color:#6b7280;margin-bottom:6px;">${esc2(b.description)}</div>`:''}
+          <div style="font-size:11px;color:#9ca3af;">${linkedGoal?'🎯 '+esc2(linkedGoal.title):''}${b.targetDate?' · 🗓 '+esc2(b.targetDate):''}</div>
+        </div>
+        ${statusBadge(b.priority||'medium')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goals & Work Summary — ${esc2(e.name)} ${esc2(String(e.year))}</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; background: #f0f2f5; color: #1f2328; }
+  .topbar { background: #12172b; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; height: 52px; position: sticky; top: 0; z-index: 100; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-avatar { width: 32px; height: 32px; border-radius: 8px; background: #7c5cd8; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .topbar-name { font-size: 14px; font-weight: 600; color: #fff; }
+  .topbar-nav { display: flex; gap: 28px; }
+  .topbar-nav a { color: #94a3b8; font-size: 13px; text-decoration: none; font-weight: 500; padding: 4px 0; border-bottom: 2px solid transparent; transition: color 0.15s; }
+  .topbar-nav a:hover { color: #fff; }
+  .topbar-nav a.active { color: #fff; border-bottom-color: #7c5cd8; }
+  .topbar-date { font-size: 12px; color: #64748b; }
+  .page { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  .hero { background: linear-gradient(135deg, #1a2240 0%, #12172b 100%); border-radius: 14px; padding: 28px 36px; margin-bottom: 20px; display: flex; align-items: center; gap: 24px; }
+  .hero-avatar { width: 62px; height: 62px; border-radius: 12px; background: #7c5cd8; color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .hero-info { flex: 1; }
+  .hero-info h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-pill { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.08); color: #cbd5e1; border-radius: 20px; font-size: 12px; padding: 3px 10px; }
+  .hero-stats { display: flex; gap: 0; }
+  .hero-stat { padding: 0 28px; border-left: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  .hero-stat:first-child { border-left: none; }
+  .hero-stat-num { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .hero-stat-label { font-size: 11px; color: #94a3b8; letter-spacing: 0.05em; margin-top: 2px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; border-bottom: 3px solid; }
+  .stat-card .sc-label { font-size: 11px; color: #9ca3af; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; }
+  .stat-card .sc-num { font-size: 28px; font-weight: 700; line-height: 1; }
+  .sc-purple { border-bottom-color: #7c5cd8; } .sc-purple .sc-num { color: #7c5cd8; }
+  .sc-green  { border-bottom-color: #10b981; } .sc-green  .sc-num { color: #10b981; }
+  .sc-blue   { border-bottom-color: #3b82f6; } .sc-blue   .sc-num { color: #3b82f6; }
+  .sc-amber  { border-bottom-color: #f59e0b; } .sc-amber  .sc-num { color: #f59e0b; }
+  .section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #1f2328; letter-spacing: 0.04em; text-transform: uppercase; }
+  .section-meta { font-size: 12px; color: #9ca3af; }
+  .sub-label { font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+  .footer { text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; }
+  .pdf-btn { display: inline-flex; align-items: center; gap: 6px; background: #7c5cd8; color: #fff; border: none; border-radius: 7px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.4; transition: background 0.15s; }
+  .pdf-btn:hover { background: #6d4ac4; }
+  @media (max-width: 700px) { .hero { flex-direction: column; } .hero-stats { flex-direction: column; gap: 8px; } .hero-stat { border-left: none; padding: 4px 0; } .stat-row { grid-template-columns: repeat(2,1fr); } }
+  @media print { .topbar, .pdf-btn { display: none !important; } body { background: #fff; } .page { max-width: 100%; padding: 8px 12px 20px; } .hero { border-radius: 6px; padding: 16px 20px; margin-bottom: 12px; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .stat-row { gap: 8px; margin-bottom: 12px; } .section { padding: 14px 16px; margin-bottom: 12px; border-radius: 6px; page-break-inside: avoid; } .footer { margin-top: 16px; padding-top: 10px; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-avatar">${esc2(initials)}</div>
+    <span class="topbar-name">${esc2(e.name)}</span>
+  </div>
+  <nav class="topbar-nav">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#sec-checkpoint">Goals</a>
+    ${pgGoals.length ? '<a href="#sec-personal">Personal</a>' : ''}
+    ${bucket.length ? '<a href="#sec-bucket">Planned</a>' : ''}
+  </nav>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="topbar-date">Generated ${esc2(now)}</span>
+    <button class="pdf-btn" onclick="window.print()">⬇ Save as PDF</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero" id="overview">
+    <div class="hero-avatar">${esc2(initials)}</div>
+    <div class="hero-info">
+      <h1>${esc2(e.name)}</h1>
+      <div class="hero-pills">
+        <span class="hero-pill">📅 ${esc2(String(e.year))}</span>
+        <span class="hero-pill">📋 ${wLog.length} log entr${wLog.length!==1?'ies':'y'}</span>
+        <span class="hero-pill">⏱ ${totalHrsStr}h logged</span>
+        ${e.role?`<span class="hero-pill">${esc2(e.role)}</span>`:''}
+        ${e.team?`<span class="hero-pill">${esc2(e.team)}</span>`:''}
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" style="color:#3b82f6;">${completedGoals}</div><div class="hero-stat-label">COMPLETED</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" style="color:#7c5cd8;">${inProgressGoals}</div><div class="hero-stat-label">IN PROGRESS</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" style="color:#7c5cd8;">${cpGoals.length}</div><div class="hero-stat-label">TOTAL GOALS</div></div>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stat-row">
+    <div class="stat-card sc-purple"><div class="sc-label">Checkpoint Goals</div><div class="sc-num">${cpGoals.length}</div></div>
+    <div class="stat-card sc-green"><div class="sc-label">Completed</div><div class="sc-num">${completedGoals}</div></div>
+    <div class="stat-card sc-blue"><div class="sc-label">Work Entries</div><div class="sc-num">${wLog.length}</div></div>
+    <div class="stat-card sc-amber"><div class="sc-label">Hours Logged</div><div class="sc-num">${totalHrsStr}</div></div>
+  </div>
+
+  <!-- Checkpoint Goals -->
+  <div class="section" id="sec-checkpoint">
+    <div class="section-header">
+      <div class="section-title"><span>🎯</span> CHECKPOINT GOALS &amp; LINKED WORK</div>
+      <span class="section-meta">${cpGoals.length} goals · ${goalsTouched} with activity</span>
+    </div>
+    ${cpCardsHTML}
+  </div>
+
+  ${pgGoals.length ? `
+  <!-- Personal Goals -->
+  <div class="section" id="sec-personal">
+    <div class="section-header">
+      <div class="section-title"><span>🌱</span> PERSONAL GOALS</div>
+      <span class="section-meta">${pgGoals.length} goal${pgGoals.length!==1?'s':''}</span>
+    </div>
+    ${pgCardsHTML}
+  </div>` : ''}
+
+  ${bucket.length ? `
+  <!-- Planned -->
+  <div class="section" id="sec-bucket">
+    <div class="section-header">
+      <div class="section-title"><span>🪣</span> PLANNED</div>
+      <span class="section-meta">${bucket.length} item${bucket.length!==1?'s':''}</span>
+    </div>
+    ${bucketHTML}
+  </div>` : ''}
+
+  <div class="footer">
+    <button class="pdf-btn" onclick="window.print()" style="margin-bottom:12px;">⬇ Save as PDF</button>
+    <div>Generated on ${esc2(now)} &nbsp;·&nbsp; Made with IBM Bob</div>
+    <div style="margin-top:6px;font-size:11px;color:#9ca3af;">To save as PDF: click the button above → choose <em>Save as PDF</em> in your browser print dialog</div>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  if (win) { win.document.write(html); win.document.close(); }
+  else toast('⚠️ Pop-up blocked. Please allow pop-ups and try again.');
+}
+</script>
+
+<!-- ── Version update banner ──────────────────────────────────────────── -->
+<style>
+#update-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: #1e40af;
+  color: #fff;
+  font-size: 13px;
+  padding: 10px 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+#update-banner a {
+  color: #bfdbfe;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+#update-banner button {
+  background: none;
+  border: none;
+  color: #bfdbfe;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 4px;
+  margin-left: 8px;
+}
+</style>
+
+<div id="update-banner">
+  <span id="update-banner-msg"></span>
+  <a id="update-banner-link" href="#" target="_blank">⬇ Download latest</a>
+  <button onclick="document.getElementById('update-banner').style.display='none'" title="Dismiss">✕</button>
+</div>
+
+<script>
+  window.TRACKER_VERSION = '3.0';
+  // Stamp version into sidebar on load (before any profile is synced)
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('sb-version');
+    if (el) el.textContent = window.TRACKER_VERSION;
+  });
+(function () {
+  var CURRENT = window.TRACKER_VERSION;
+  var VERSION_URL = 'https://raw.githubusercontent.com/Cruciatus-code/dear-desk-diary/main/version.txt';
+  var ZIP_URL = 'https://github.com/Cruciatus-code/dear-desk-diary/archive/refs/heads/main.zip';
+
+  function showBanner(latest) {
+    var banner = document.getElementById('update-banner');
+    var msg    = document.getElementById('update-banner-msg');
+    var link   = document.getElementById('update-banner-link');
+    msg.textContent = '✨ Work Progress Tracker v' + latest + ' is available (you have v' + CURRENT + ').';
+    link.href = ZIP_URL;
+    banner.style.display = 'flex';
+    // Push page content down so banner doesn't overlap topbar
+    document.body.style.paddingTop = (banner.offsetHeight + 4) + 'px';
+  }
+
+  function versionGreater(a, b) {
+    var pa = a.trim().split('.').map(Number);
+    var pb = b.trim().split('.').map(Number);
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var na = pa[i] || 0, nb = pb[i] || 0;
+      if (na > nb) return true;
+      if (na < nb) return false;
+    }
+    return false;
+  }
+
+  fetch(VERSION_URL, { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+    .then(function (txt) {
+      var latest = txt.trim();
+      if (versionGreater(latest, CURRENT)) showBanner(latest);
+    })
+    .catch(function () { /* CORS or network failure — fail silently */ });
+}());
+</script>
+
+</body>
+</html>

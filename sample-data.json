@@ -1,0 +1,198 @@
+{
+  "version": "1.0",
+  "employee": {
+    "name": "Jamie Chen",
+    "role": "Software Engineer II",
+    "team": "Platform Engineering",
+    "manager": "Morgan Taylor",
+    "location": "Austin",
+    "year": 2026
+  },
+  "checkpointGoals": [
+    {
+      "id": "goal-001",
+      "title": "Cloud Certification",
+      "description": "Achieve AWS Solutions Architect Associate certification by Q3.",
+      "category": "Learning & Growth",
+      "status": "in-progress",
+      "h1Review": "Completed 6 of 8 exam prep modules. Practice exam score at 76%, targeting 85%+ before booking.",
+      "managerH1": "Solid progress. Keep the momentum into Q3 and get that exam booked.",
+      "targetHours": 40
+    },
+    {
+      "id": "goal-002",
+      "title": "Internal Tech Talks",
+      "description": "Deliver 3 internal tech talks on platform tooling and best practices.",
+      "category": "Learning & Growth",
+      "status": "in-progress",
+      "h1Review": "Delivered 2 tech talks in H1: one on Terraform state management, one on cost optimisation patterns.",
+      "managerH1": "Both sessions got excellent feedback. One more to hit the target — you've got this.",
+      "targetHours": 15
+    },
+    {
+      "id": "goal-003",
+      "title": "Platform Reliability",
+      "description": "Maintain 99.9% uptime across core platform services and reduce P1 MTTR by 20%.",
+      "category": "Strategic Projects",
+      "status": "completed",
+      "h1Review": "Achieved 99.95% uptime in H1. MTTR reduced by 28% through improved runbooks and auto-remediation scripts.",
+      "managerH1": "Exceptional outcome. The runbook improvements have had a direct impact on the whole team's response times.",
+      "targetHours": 30
+    },
+    {
+      "id": "goal-004",
+      "title": "Developer Onboarding",
+      "description": "Redesign the developer onboarding flow to reduce time-to-first-deploy from 5 days to 2 days.",
+      "category": "Strategic Projects",
+      "status": "in-progress",
+      "h1Review": "New onboarding portal shipped in May. Average time-to-first-deploy now 2.5 days, down from 5.",
+      "managerH1": "Great execution on a high-visibility project. Push to hit the 2-day target in H2.",
+      "targetHours": 50
+    },
+    {
+      "id": "goal-005",
+      "title": "Cost Optimisation",
+      "description": "Identify and implement cloud cost reductions of at least 15% across dev and staging environments.",
+      "category": "Strategic Projects",
+      "status": "in-progress",
+      "h1Review": "Identified $42k in savings through right-sizing and spot instance migration. 11% reduction achieved so far.",
+      "managerH1": "Strong analysis. Close the gap on the 15% target — the spot migration work is the key lever.",
+      "targetHours": 25
+    },
+    {
+      "id": "goal-006",
+      "title": "Team Collaboration",
+      "description": "Contribute to cross-team initiatives and maintain consistent participation in team rituals.",
+      "category": "Culture & Leadership",
+      "status": "completed",
+      "h1Review": "Active in all sprint ceremonies. Led 3 cross-team design reviews. Joined the Platform Guild steering committee.",
+      "managerH1": "A genuine team player. The design review contributions in particular have been noticed across teams.",
+      "targetHours": 10
+    }
+  ],
+  "personalGoals": [
+    {
+      "id": "pgoal-001",
+      "title": "AWS Solutions Architect Exam",
+      "description": "Pass the AWS SAA-C03 exam on the first attempt.",
+      "category": "Certification",
+      "status": "in-progress",
+      "targetDate": "2026-08-30",
+      "progress": "Practice exam: 76%. Targeting 85%+ before booking. 2 modules remaining.",
+      "notes": "Booked a study block every Tuesday and Thursday evening."
+    }
+  ],
+  "currentWork": [
+    {
+      "id": "task-001",
+      "title": "Spot Instance Migration — Phase 2",
+      "description": "Migrate remaining staging workloads to spot instances with fallback configuration.",
+      "goalId": "goal-005",
+      "startedDate": "2026-06-15"
+    },
+    {
+      "id": "task-002",
+      "title": "AWS Exam Prep — Final Modules",
+      "description": "Complete modules 7 and 8, run 3 timed practice exams.",
+      "goalId": "goal-001",
+      "startedDate": "2026-07-01"
+    },
+    {
+      "id": "task-003",
+      "title": "Onboarding Portal — 2-Day Target",
+      "description": "Fine-tune portal wizard and self-service tooling to close the gap from 2.5 to 2 days.",
+      "goalId": "goal-004",
+      "startedDate": "2026-07-05"
+    }
+  ],
+  "completed": [
+    {
+      "id": "task-004",
+      "title": "Auto-Remediation Scripts for P1 Alerts",
+      "description": "Built and deployed runbook automation for top 5 P1 alert types.",
+      "goalId": "goal-003",
+      "completedDate": "2026-04-18",
+      "impact": "P1 MTTR reduced by 28%. On-call burden reduced by ~3h/week per engineer."
+    },
+    {
+      "id": "task-005",
+      "title": "Developer Onboarding Portal v1",
+      "description": "Shipped self-service onboarding wizard with CI/CD pipeline pre-configuration.",
+      "goalId": "goal-004",
+      "completedDate": "2026-05-22",
+      "impact": "Time-to-first-deploy dropped from 5 days to 2.5 days. 18 new engineers onboarded."
+    },
+    {
+      "id": "task-006",
+      "title": "Terraform State Management Tech Talk",
+      "description": "Delivered 45-min internal talk to 35 engineers on Terraform state best practices.",
+      "goalId": "goal-002",
+      "completedDate": "2026-03-12",
+      "impact": "35 engineers attended. Adopted state locking pattern across 4 additional teams."
+    },
+    {
+      "id": "task-007",
+      "title": "Cloud Cost Right-Sizing Analysis",
+      "description": "Analysed 6 months of billing data and identified optimisation opportunities.",
+      "goalId": "goal-005",
+      "completedDate": "2026-05-08",
+      "impact": "Identified $42k in annualised savings. 11% cost reduction implemented."
+    },
+    {
+      "id": "task-008",
+      "title": "Cost Optimisation Tech Talk",
+      "description": "Delivered talk on cloud cost optimisation patterns to Platform Guild.",
+      "goalId": "goal-002",
+      "completedDate": "2026-06-05",
+      "impact": "Adopted by 3 teams. Estimated additional $8k savings from pattern adoption."
+    }
+  ],
+  "bucket": [
+    {
+      "id": "bucket-001",
+      "title": "3rd Tech Talk — Observability Patterns",
+      "description": "Deliver final talk on distributed tracing and structured logging.",
+      "goalId": "goal-002",
+      "priority": "high",
+      "targetDate": "2026-09-15"
+    },
+    {
+      "id": "bucket-002",
+      "title": "Spot Migration Phase 3 — Production",
+      "description": "Extend spot instance usage to low-criticality production workloads.",
+      "goalId": "goal-005",
+      "priority": "medium",
+      "targetDate": "2026-10-01"
+    },
+    {
+      "id": "bucket-003",
+      "title": "Platform Guild — Q3 Roadmap Contribution",
+      "description": "Drive the Platform Guild steering committee input for Q3 roadmap.",
+      "goalId": "goal-006",
+      "priority": "medium",
+      "targetDate": "2026-08-01"
+    }
+  ],
+  "workLog": [
+    { "id": "log-001", "date": "2026-07-08", "entry": "Kicked off spot instance migration Phase 2. Mapped all staging workloads and defined fallback config.", "goalId": "goal-005", "timeSpentHours": 3 },
+    { "id": "log-002", "date": "2026-07-05", "entry": "Onboarding portal fine-tuning session — reduced wizard step count from 9 to 6. UX review complete.", "goalId": "goal-004", "timeSpentHours": 2.5 },
+    { "id": "log-003", "date": "2026-07-02", "entry": "Completed AWS module 6: Networking & VPC. Practice quiz 82%. Two modules remaining.", "goalId": "goal-001", "timeSpentHours": 3 },
+    { "id": "log-004", "date": "2026-06-25", "entry": "Platform reliability review — H1 uptime confirmed at 99.95%. MTTR tracking update shared with team.", "goalId": "goal-003", "timeSpentHours": 1 },
+    { "id": "log-005", "date": "2026-06-18", "entry": "Led cross-team design review for the new deployment pipeline. 8 engineers from 3 teams.", "goalId": "goal-006", "timeSpentHours": 2 },
+    { "id": "log-006", "date": "2026-06-10", "entry": "Spot instance Phase 1 complete. Dev environment cost down 11%. Staging scoped for Phase 2.", "goalId": "goal-005", "timeSpentHours": 2 },
+    { "id": "log-007", "date": "2026-06-05", "entry": "Delivered Cost Optimisation Tech Talk to Platform Guild (28 attendees). Great Q&A session.", "goalId": "goal-002", "timeSpentHours": 3 },
+    { "id": "log-008", "date": "2026-05-28", "entry": "AWS study session — modules 4 and 5 complete. Started hands-on labs on AWS Skill Builder.", "goalId": "goal-001", "timeSpentHours": 4 },
+    { "id": "log-009", "date": "2026-05-22", "entry": "Shipped Developer Onboarding Portal v1. 18 new engineers onboarded. Avg time-to-deploy now 2.5 days.", "goalId": "goal-004", "timeSpentHours": 4 },
+    { "id": "log-010", "date": "2026-05-15", "entry": "Joined Platform Guild steering committee. First session: defined Q2 guild OKRs.", "goalId": "goal-006", "timeSpentHours": 1.5 },
+    { "id": "log-011", "date": "2026-05-08", "entry": "Completed cloud cost right-sizing analysis. Identified $42k in savings across dev and staging.", "goalId": "goal-005", "timeSpentHours": 6 },
+    { "id": "log-012", "date": "2026-04-22", "entry": "Onboarding portal wizard build — integrated with GitHub and CI/CD pipeline templates.", "goalId": "goal-004", "timeSpentHours": 5 },
+    { "id": "log-013", "date": "2026-04-18", "entry": "Deployed auto-remediation scripts for top 5 P1 alerts. Tested across staging and prod. MTTR improved.", "goalId": "goal-003", "timeSpentHours": 4 },
+    { "id": "log-014", "date": "2026-04-05", "entry": "Sprint ceremonies and cross-team planning session. Facilitated backlog refinement for 2 teams.", "goalId": "goal-006", "timeSpentHours": 2 },
+    { "id": "log-015", "date": "2026-03-20", "entry": "AWS study session — modules 1, 2, 3 complete. Core compute and storage concepts covered.", "goalId": "goal-001", "timeSpentHours": 5 },
+    { "id": "log-016", "date": "2026-03-12", "entry": "Delivered Terraform State Management Tech Talk (35 attendees). State locking adopted by 4 teams.", "goalId": "goal-002", "timeSpentHours": 3 },
+    { "id": "log-017", "date": "2026-03-05", "entry": "Built P1 runbook automation scripts. Covered disk, memory, and pod restart alert types.", "goalId": "goal-003", "timeSpentHours": 5 },
+    { "id": "log-018", "date": "2026-02-18", "entry": "Platform reliability audit — identified 3 single points of failure. Remediation plan drafted.", "goalId": "goal-003", "timeSpentHours": 3 },
+    { "id": "log-019", "date": "2026-02-05", "entry": "Onboarding portal discovery — interviewed 6 engineers about current friction points. Wrote design brief.", "goalId": "goal-004", "timeSpentHours": 3 },
+    { "id": "log-020", "date": "2026-01-22", "entry": "Led first cross-team design review of the year. Proposed shared API gateway pattern adopted by 2 teams.", "goalId": "goal-006", "timeSpentHours": 2 }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "employee": {
+    "name": "Jane Doe",
+    "role": "Software Engineer",
+    "team": "Platform Engineering",
+    "manager": "John Smith",
+    "year": 2025
+  },
+  "checkpointGoals": [
+    {
+      "id": "goal-1",
+      "title": "Improve API response time by 30%",
+      "description": "Optimize backend endpoints for the client-facing API",
+      "category": "Technical",
+      "halfYearReview": "",
+      "annualReview": "",
+      "status": "in-progress"
+    }
+  ],
+  "currentWork": [
+    {
+      "id": "task-1",
+      "title": "Refactor authentication service",
+      "description": "Modularize the auth service for reusability",
+      "goalId": "goal-1",
+      "startedDate": "2025-03-01",
+      "status": "in-progress",
+      "notes": []
+    }
+  ],
+  "completed": [
+    {
+      "id": "task-2",
+      "title": "Set up CI/CD pipeline",
+      "description": "Configured GitHub Actions for automated deploys",
+      "goalId": "goal-1",
+      "startedDate": "2025-01-10",
+      "completedDate": "2025-02-15",
+      "impact": "Reduced deploy time from 2 hours to 15 minutes",
+      "status": "completed"
+    }
+  ],
+  "bucket": [
+    {
+      "id": "bucket-1",
+      "title": "Migrate legacy DB queries to ORM",
+      "description": "Replace raw SQL with Sequelize across the codebase",
+      "goalId": "goal-1",
+      "priority": "high",
+      "targetDate": "2025-12-01",
+      "status": "planned"
+    }
+  ],
+  "workLog": [
+    {
+      "date": "2025-03-10",
+      "taskId": "task-1",
+      "entry": "Extracted token validation into a standalone module. Tests passing.",
+      "timeSpentHours": 3
+    }
+  ]
+}

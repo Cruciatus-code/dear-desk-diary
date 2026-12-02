@@ -1,0 +1,35 @@
+# Personal data — never commit
+*.json
+!data-schema.json
+
+# Generated dashboard HTML
+*-dashboard.html
+
+# Personal documents
+*.pdf
+
+# Images — block root-level PNGs but allow assets/
+*.png
+*.jpg
+*.jpeg
+!assets/*.png
+!assets/*.jpg
+!assets/*.jpeg
+
+# Lock files / temp
+~$*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+
+# Keep public sample + manifest
+!sample-data.json
+!package.json
+!package-lock.json
+
+# Stray repair copy
+*Repaired*.pptx
